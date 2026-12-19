@@ -6,6 +6,7 @@ import { requireAdmin } from "./auth/session";
 import { prisma } from "./db";
 import { normalizeSearchTerm, toEnglishDigits } from "./products";
 import { invalidateProductCatalogCache } from "./cache-tags";
+import { findProductLookOwnerSlugs } from "./product-looks";
 import { removeStoredImage } from "./uploads";
 
 export const ADMIN_PRODUCTS_PAGE_SIZE = 15;
@@ -133,6 +134,7 @@ export type ProductOption = {
 export type ProductFormOptions = {
   categories: ProductOption[];
   collections: ProductOption[];
+  products: ProductOption[];
 };
 
 export type AdminProductListItem = {
@@ -254,7 +256,7 @@ export async function listAdminProducts(
 export async function listProductFormOptions(): Promise<ProductFormOptions> {
   await requireAdmin();
 
-  const [categories, collections] = await Promise.all([
+  const [categories, collections, products] = await Promise.all([
     prisma.category.findMany({
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       select: { id: true, name: true },
@@ -263,9 +265,13 @@ export async function listProductFormOptions(): Promise<ProductFormOptions> {
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
+    prisma.product.findMany({
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
   ]);
 
-  return { categories, collections };
+  return { categories, collections, products };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1148,8 +1154,12 @@ export async function updateProduct(
 
   await removeUnusedImageFiles(removedImageUrls);
 
+  // Variant stock and availability also change the "complete the look" cards
+  // on every product that links this one.
+  const lookOwnerSlugs = await findProductLookOwnerSlugs(existing.id);
+
   revalidateProductPaths({
-    productSlugs: [existing.slug, data.slug],
+    productSlugs: [existing.slug, data.slug, ...lookOwnerSlugs],
     collectionSlugs: [
       ...existing.collections.map((collection) => collection.slug),
       ...collectionSlugs,
@@ -1199,8 +1209,10 @@ export async function setProductActive(
     return { ok: false, message: SAVE_FAILED };
   }
 
+  const lookOwnerSlugs = await findProductLookOwnerSlugs(product.id);
+
   revalidateProductPaths({
-    productSlugs: [product.slug],
+    productSlugs: [product.slug, ...lookOwnerSlugs],
     collectionSlugs: product.collections.map((collection) => collection.slug),
   });
 
@@ -1245,6 +1257,9 @@ export async function deleteProduct(
     }
   }
 
+  // The cascade removes look rows, so collect owner slugs before deleting.
+  const lookOwnerSlugs = await findProductLookOwnerSlugs(product.id);
+
   try {
     await prisma.product.delete({ where: { id: product.id } });
   } catch (error) {
@@ -1258,7 +1273,7 @@ export async function deleteProduct(
   await removeUnusedImageFiles(product.images.map((image) => image.url));
 
   revalidateProductPaths({
-    productSlugs: [product.slug],
+    productSlugs: [product.slug, ...lookOwnerSlugs],
     collectionSlugs: product.collections.map((collection) => collection.slug),
   });
 

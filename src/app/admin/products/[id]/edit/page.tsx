@@ -4,6 +4,7 @@ import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { InlineMessage } from "@/components/admin/inline-message";
+import { ProductLookEditor } from "@/components/admin/product-look-editor";
 import { ProductForm } from "@/components/admin/product-form";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import {
   getAdminProduct,
   listProductFormOptions,
 } from "@/server/admin-products";
+import { getAdminProductLooks } from "@/server/product-looks";
 
 export const metadata: Metadata = {
   title: "ویرایش محصول | پنل مدیریت",
@@ -71,9 +73,13 @@ async function EditProductForm({
   }
 
   let options;
+  let looks;
 
   try {
-    options = await listProductFormOptions();
+    [options, looks] = await Promise.all([
+      listProductFormOptions(),
+      getAdminProductLooks(id),
+    ]);
   } catch (error) {
     unstable_rethrow(error);
 
@@ -81,10 +87,15 @@ async function EditProductForm({
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <InlineMessage tone="success" message={successMessage} />
       <ProductForm mode="edit" options={options} product={product} />
-    </>
+      <ProductLookEditor
+        productId={product.id}
+        options={options.products}
+        initial={looks}
+      />
+    </div>
   );
 }
 

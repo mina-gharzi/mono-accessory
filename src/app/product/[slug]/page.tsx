@@ -8,6 +8,7 @@ import { Container } from "@/components/container";
 import { EmptyState } from "@/components/empty-state";
 import { Reveal } from "@/components/motion/reveal";
 import { ProductGallery } from "@/components/product/product-gallery";
+import { ProductLookSection } from "@/components/product/product-look-section";
 import { RatingStars } from "@/components/product/rating-stars";
 import { ReviewsPanel } from "@/components/product/reviews-panel";
 import { VariantPurchasePanel } from "@/components/product/variant-purchase-panel";
@@ -28,6 +29,7 @@ import {
   type ProductDetail,
   type ProductSpec,
 } from "@/server/products";
+import { getProductLooks } from "@/server/product-looks";
 import {
   canUserReview,
   type ReviewEligibility,
@@ -107,9 +109,10 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
     product.variants,
     rawSearchParams.variant
   );
-  const [eligibility, similarProducts] = await Promise.all([
+  const [eligibility, similarProducts, looks] = await Promise.all([
     canUserReview(session?.id ?? null, product.id),
     getSimilarProducts(product.id, 4),
+    getProductLooks(product.id),
   ]);
 
   return (
@@ -140,6 +143,8 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
           eligibility={eligibility}
           isLoggedIn={Boolean(session)}
         />
+
+        <ProductLookSection items={looks} />
 
         {similarProducts.length > 0 ? (
           <section

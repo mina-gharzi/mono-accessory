@@ -1,7 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { requireAdmin } from "@/server/auth/session";
+import { invalidateProductCache } from "@/server/cache-tags";
 import {
   createProduct,
   deleteProduct,
@@ -13,6 +16,11 @@ import {
   type ProductStatusResult,
   type ProductVariantErrors,
 } from "@/server/admin-products";
+import {
+  MAX_PRODUCT_LOOKS,
+  setProductLooks,
+  type ProductLookMutationResult,
+} from "@/server/product-looks";
 import { toEnglishDigits } from "@/server/products";
 
 export type ProductFormState = {
@@ -160,4 +168,36 @@ export async function deleteProductAction(
   await requireAdmin();
 
   return deleteProduct(id);
+}
+
+const lookIdsActionSchema = z
+  .array(z.string().trim().min(1).max(64))
+  .max(MAX_PRODUCT_LOOKS);
+
+export async function setProductLooksAction(
+  id: string,
+  lookProductIds: string[]
+): Promise<ProductLookMutationResult> {
+  await requireAdmin();
+
+  const parsedId = z.string().trim().min(1).max(64).safeParse(id);
+  const parsedIds = lookIdsActionSchema.safeParse(lookProductIds);
+
+  if (!parsedId.success || !parsedIds.success) {
+    return { ok: false, message: "درخواست نامعتبر است." };
+  }
+
+  const result = await setProductLooks(parsedId.data, parsedIds.data);
+
+  if (!result.ok) return result;
+
+  revalidatePath(`/product/${result.ownerSlug}`);
+  invalidateProductCache();
+
+  return {
+    ok: true,
+    lookProductIds: result.lookProductIds,
+    ownerSlug: result.ownerSlug,
+    slugs: result.slugs,
+  };
 }

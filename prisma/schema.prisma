@@ -102,6 +102,8 @@ model Product {
   collections   Collection[]
   wishlistItems WishlistItem[]
   reviews       Review[]
+  looks         ProductLook[]    @relation("ProductLooks")
+  lookedBy      ProductLook[]    @relation("LookOfProducts")
 
   @@index([categoryId])
   @@index([isActive, createdAt])
@@ -111,6 +113,18 @@ model Product {
   @@index([isActive, compareAtPrice, soldCount])
   @@index([createdAt])
   @@index([soldCount])
+}
+
+model ProductLook {
+  productId     String
+  lookProductId String
+  position      Int    @default(0)
+
+  product     Product @relation("ProductLooks", fields: [productId], references: [id], onDelete: Cascade)
+  lookProduct Product @relation("LookOfProducts", fields: [lookProductId], references: [id], onDelete: Cascade)
+
+  @@id([productId, lookProductId])
+  @@index([productId])
 }
 
 model ProductImage {
