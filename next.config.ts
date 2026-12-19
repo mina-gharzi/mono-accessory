@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
   cacheComponents: true,
+  // Prisma 7's generated client imports @prisma/client at runtime. Keep it in
+  // the server bundle so Turbopack does not emit a hashed external alias that
+  // serverless traces cannot resolve.
+  transpilePackages: ["@prisma/client"],
   experimental: {
     serverActions: {
       // Admin image uploads allow files up to 5 MB plus multipart overhead.
@@ -55,13 +59,9 @@ const nextConfig: NextConfig = {
   // The image optimizer loads sharp at runtime. Its native binary and libvips
   // DLLs live in @img/sharp-* and are not discovered by static tracing.
   //
-  // Turbopack stores external packages under hashed aliases in
-  // .next/node_modules (for example @prisma/client-<hash>). The generated
-  // server chunks require those aliases, but tracing does not follow the
-  // static external require, so the production server fails with
-  // "Cannot find module @prisma/client-<hash>/runtime/client". Include the real
-  // packages here; scripts/link-standalone-externals.mjs mirrors the aliases
-  // into the standalone output after the build.
+  // The generated Prisma client imports @prisma/client/runtime/client. Bundling
+  // the package above avoids Turbopack's hashed external alias, but the runtime
+  // files are still loaded dynamically, so keep them in every server trace.
   outputFileTracingIncludes: {
     "/*": [
       "./node_modules/sharp/**/*",
@@ -71,9 +71,6 @@ const nextConfig: NextConfig = {
       // The generator writes to src/generated/prisma, which the excludes above
       // drop from the trace even though the server chunk imports it.
       "./src/generated/prisma/**/*",
-      // Serverless builds do not run the standalone alias-link postbuild step,
-      // so trace Turbopack's hashed @prisma/client-* aliases in .next directly.
-      "./.next/node_modules/@prisma/client-*/**/*",
     ],
   },
   async redirects() {
