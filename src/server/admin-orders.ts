@@ -183,6 +183,7 @@ export type AdminOrderListItem = {
   customerMobile: string;
   itemCount: number;
   total: number;
+  isGift: boolean;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
 };
@@ -201,6 +202,7 @@ const adminOrderListSelect = {
   recipientName: true,
   mobile: true,
   total: true,
+  isGift: true,
   status: true,
   paymentStatus: true,
   _count: { select: { items: true } },
@@ -219,6 +221,7 @@ function toAdminOrderListItem(row: AdminOrderListRow): AdminOrderListItem {
     customerMobile: row.mobile,
     itemCount: row._count.items,
     total: row.total,
+    isGift: row.isGift,
     status: row.status,
     paymentStatus: row.paymentStatus,
   };
@@ -298,6 +301,9 @@ export type AdminOrderDetail = {
   shippingCost: number;
   discountAmount: number;
   discountCode: string | null;
+  isGift: boolean;
+  giftMessage: string | null;
+  giftFee: number;
   total: number;
   recipientName: string;
   mobile: string;
@@ -320,6 +326,9 @@ const adminOrderDetailSelect = {
   shippingCost: true,
   discountAmount: true,
   discountCode: true,
+  isGift: true,
+  giftMessage: true,
+  giftFee: true,
   total: true,
   recipientName: true,
   mobile: true,
@@ -371,6 +380,9 @@ function toAdminOrderDetail(row: AdminOrderDetailRow): AdminOrderDetail {
     shippingCost: row.shippingCost,
     discountAmount: row.discountAmount,
     discountCode: row.discountCode,
+    isGift: row.isGift,
+    giftMessage: row.giftMessage,
+    giftFee: row.giftFee,
     total: row.total,
     recipientName: row.recipientName,
     mobile: row.mobile,

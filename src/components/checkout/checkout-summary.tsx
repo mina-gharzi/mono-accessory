@@ -27,6 +27,7 @@ type CheckoutSummaryProps = {
   lines: CartLine[];
   subtotal: number;
   shippingCost: number;
+  giftFee: number;
   total: number;
   amountToFreeShipping: number;
 };
@@ -35,20 +36,26 @@ export function CheckoutSummary({
   lines,
   subtotal: baseSubtotal,
   shippingCost: baseShippingCost,
+  giftFee: baseGiftFee,
   total: baseTotal,
   amountToFreeShipping: baseAmountToFreeShipping,
 }: CheckoutSummaryProps) {
   const [code, setCode] = useState("");
   const [applied, setApplied] = useState<AppliedDiscount | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isGift, setIsGift] = useState(false);
+  const [giftMessage, setGiftMessage] = useState("");
   const [pending, startTransition] = useTransition();
   const inputId = useId();
   const errorId = useId();
+  const giftCheckboxId = useId();
+  const giftMessageId = useId();
 
   const subtotal = applied?.subtotal ?? baseSubtotal;
   const discountAmount = applied?.discountAmount ?? 0;
   const shippingCost = applied?.shippingCost ?? baseShippingCost;
-  const total = applied?.total ?? baseTotal;
+  const displayedGiftFee = isGift ? baseGiftFee : 0;
+  const total = (applied?.total ?? baseTotal) + displayedGiftFee;
   const amountToFreeShipping =
     applied?.amountToFreeShipping ?? baseAmountToFreeShipping;
 
@@ -84,6 +91,14 @@ export function CheckoutSummary({
     if (event.key === "Enter") {
       event.preventDefault();
       handleApply();
+    }
+  }
+
+  function handleGiftMessageKeyDown(
+    event: KeyboardEvent<HTMLTextAreaElement>
+  ) {
+    if (event.key === "Enter") {
+      event.preventDefault();
     }
   }
 
@@ -210,6 +225,55 @@ export function CheckoutSummary({
         amountToFreeShipping={amountToFreeShipping}
       />
 
+      <div className="flex flex-col gap-3 border-t border-border pt-4">
+        <label htmlFor={giftCheckboxId} className="flex items-start gap-2.5">
+          <input
+            id={giftCheckboxId}
+            name="isGift"
+            type="checkbox"
+            value="true"
+            checked={isGift}
+            onChange={(event) => setIsGift(event.target.checked)}
+            className="mt-0.5 size-4 shrink-0 rounded border-input accent-primary"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm font-medium text-dark">
+              بستهندی هدیه
+            </span>
+            <span className="text-[11px] leading-5 text-muted-foreground">
+              {displayedGiftFee > 0
+                ? `هزینهٔ بستهندی ${formatPrice(displayedGiftFee)}`
+                : "بستهندی هدیه رایگان است"}
+            </span>
+          </span>
+        </label>
+
+        {isGift ? (
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor={giftMessageId}
+              className="text-xs font-medium text-dark"
+            >
+              پیام هدیه (اختیاری)
+            </label>
+            <textarea
+              id={giftMessageId}
+              name="giftMessage"
+              rows={3}
+              maxLength={200}
+              value={giftMessage}
+              onChange={(event) => setGiftMessage(event.target.value)}
+              onKeyDown={handleGiftMessageKeyDown}
+              placeholder="پیام خود را بنویسید"
+              className="min-h-20 w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+            />
+            <p className="text-[11px] text-muted-foreground" aria-live="polite">
+              {formatNumber(giftMessage.length)} / ۲۰۰
+            </p>
+          </div>
+        ) : null}
+      </div>
+
       <dl className="flex flex-col gap-2 border-t border-border pt-4 text-sm">
         <div className="flex items-center justify-between gap-3">
           <dt className="text-muted-foreground">جمع کالاها</dt>
@@ -238,6 +302,16 @@ export function CheckoutSummary({
             {shippingCost === 0 ? "رایگان" : formatPrice(shippingCost)}
           </dd>
         </div>
+        {isGift ? (
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-muted-foreground">بستهندی هدیه</dt>
+            <dd className="font-medium text-foreground">
+              {displayedGiftFee === 0
+                ? "رایگان"
+                : formatPrice(displayedGiftFee)}
+            </dd>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
           <dt className="font-bold text-dark">مبلغ کل</dt>
           <dd className="font-bold text-primary">{formatPrice(total)}</dd>

@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Package,
   Percent,
+  Settings,
   ShoppingCart,
   Store,
   Tags,
@@ -39,6 +40,7 @@ const adminLinks: {
   { href: "/admin/customers", label: "مشتریان", icon: Users },
   { href: "/admin/discounts", label: "تخفیف‌ها", icon: Percent },
   { href: "/admin/reviews", label: "دیدگاه‌ها", icon: MessageSquare },
+  { href: "/admin/settings", label: "تنظیمات", icon: Settings },
 ];
 
 const focusRing =

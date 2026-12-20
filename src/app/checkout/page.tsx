@@ -5,7 +5,7 @@ import { ShippingForm } from "@/components/checkout/shipping-form";
 import { Container } from "@/components/container";
 import { requireUser } from "@/server/auth/session";
 import { getCart } from "@/server/cart";
-import { getCheckoutDefaults, type ShippingInput } from "@/server/orders";
+import { getCheckoutDefaults, type CheckoutValues } from "@/server/orders";
 
 export const instant = false;
 
@@ -29,13 +29,15 @@ export default async function CheckoutPage() {
     redirect("/cart");
   }
 
-  const defaults: ShippingInput = {
+  const defaults: CheckoutValues = {
     recipientName: lastOrder?.recipientName || user.name,
     mobile: lastOrder?.mobile || user.mobile,
     province: lastOrder?.province ?? "",
     city: lastOrder?.city ?? "",
     address: lastOrder?.address ?? "",
     postalCode: lastOrder?.postalCode ?? "",
+    isGift: false,
+    giftMessage: "",
   };
 
   return (
@@ -59,6 +61,7 @@ export default async function CheckoutPage() {
             lines={cart.lines}
             subtotal={cart.totals.subtotal}
             shippingCost={cart.totals.shippingCost}
+            giftFee={cart.totals.giftFee}
             total={cart.totals.total}
             amountToFreeShipping={cart.totals.amountToFreeShipping}
           />

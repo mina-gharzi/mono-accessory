@@ -17,11 +17,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { IRAN_PROVINCES } from "@/lib/iran-provinces";
-import type { ShippingInput } from "@/server/orders";
+import type { CheckoutValues } from "@/server/orders";
 import { cn } from "@/lib/utils";
 
 type ShippingFormProps = {
-  defaults: ShippingInput;
+  defaults: CheckoutValues;
   summary: ReactNode;
   className?: string;
 };

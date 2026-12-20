@@ -202,6 +202,9 @@ model Order {
   shippingCost   Int
   discountAmount Int           @default(0)
   discountCode   String?
+  giftFee        Int           @default(0)
+  isGift         Boolean       @default(false)
+  giftMessage    String?
   total          Int
   recipientName  String
   mobile         String

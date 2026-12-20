@@ -7,8 +7,8 @@ import { getCart } from "@/server/cart";
 import { normalizeCode, validateDiscountForSubtotal } from "@/server/discounts";
 import {
   placeOrder,
+  type CheckoutValues,
   type ShippingField,
-  type ShippingInput,
 } from "@/server/orders";
 import { getPaymentProvider } from "@/server/payment";
 import { calculateTotals, getShippingSettings } from "@/server/pricing";
@@ -17,7 +17,7 @@ export type CheckoutState = {
   status: "idle" | "error";
   message: string | null;
   fieldErrors: Partial<Record<ShippingField, string>>;
-  values: ShippingInput;
+  values: CheckoutValues;
 };
 
 export type DiscountPreviewState =
@@ -27,6 +27,7 @@ export type DiscountPreviewState =
       subtotal: number;
       discountAmount: number;
       shippingCost: number;
+      giftFee: number;
       total: number;
       amountToFreeShipping: number;
     }
@@ -81,6 +82,7 @@ export async function applyDiscountAction(
     subtotal: totals.subtotal,
     discountAmount: totals.discountAmount,
     shippingCost: totals.shippingCost,
+    giftFee: totals.giftFee,
     total: totals.total,
     amountToFreeShipping: totals.amountToFreeShipping,
   };
@@ -92,17 +94,22 @@ export async function placeOrderAction(
 ): Promise<CheckoutState> {
   const user = await requireUser();
 
-  const values: ShippingInput = {
+  const values: CheckoutValues = {
     recipientName: readField(formData, "recipientName"),
     mobile: readField(formData, "mobile"),
     province: readField(formData, "province"),
     city: readField(formData, "city"),
     address: readField(formData, "address"),
     postalCode: readField(formData, "postalCode"),
+    isGift: readField(formData, "isGift") === "true",
+    giftMessage: readField(formData, "giftMessage"),
   };
   const discountCode = readField(formData, "discountCode");
 
-  const result = await placeOrder(user.id, values, discountCode || null);
+  const result = await placeOrder(user.id, values, discountCode || null, {
+    isGift: values.isGift,
+    giftMessage: values.giftMessage,
+  });
 
   if (!result.ok) {
     return {

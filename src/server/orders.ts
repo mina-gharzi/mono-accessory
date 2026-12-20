@@ -11,6 +11,12 @@ import {
   DISCOUNT_USAGE_LIMIT,
   findDiscountForSubtotal,
 } from "./discounts";
+import {
+  giftInputSchema,
+  normalizeGiftInput,
+  type GiftInput,
+  type NormalizedGiftInput,
+} from "./gift";
 import { calculateTotals, resolveShippingSettings } from "./pricing";
 
 export type ShippingInput = {
@@ -21,6 +27,8 @@ export type ShippingInput = {
   address: string;
   postalCode: string;
 };
+
+export type CheckoutValues = ShippingInput & GiftInput;
 
 export type ShippingField = keyof ShippingInput;
 
@@ -57,6 +65,9 @@ export type OrderDetail = {
   shippingCost: number;
   discountAmount: number;
   discountCode: string | null;
+  isGift: boolean;
+  giftMessage: string | null;
+  giftFee: number;
   total: number;
   recipientName: string;
   mobile: string;
@@ -177,6 +188,9 @@ function toOrderDetail(order: OrderRow): OrderDetail {
     shippingCost: order.shippingCost,
     discountAmount: order.discountAmount,
     discountCode: order.discountCode,
+    isGift: order.isGift,
+    giftMessage: order.giftMessage,
+    giftFee: order.giftFee,
     total: order.total,
     recipientName: order.recipientName,
     mobile: order.mobile,
@@ -261,10 +275,12 @@ function isOrderNumberCollision(error: unknown): boolean {
 export async function placeOrder(
   userId: string,
   shippingInput: ShippingInput,
-  discountCode?: string | null
+  discountCode?: string | null,
+  giftInput: GiftInput = { isGift: false, giftMessage: "" }
 ): Promise<PlaceOrderResult> {
   const parsedUser = idSchema.safeParse(userId);
   const parsedShipping = shippingInputSchema.safeParse(shippingInput);
+  const parsedGift = giftInputSchema.safeParse(giftInput);
   const parsedCode = z
     .string()
     .trim()
@@ -285,6 +301,15 @@ export async function placeOrder(
     };
   }
 
+  if (!parsedGift.success) {
+    return {
+      ok: false,
+      message: parsedGift.error.issues[0]?.message ?? INVALID_REQUEST,
+      fieldErrors: {},
+    };
+  }
+
+  const normalizedGift = normalizeGiftInput(parsedGift.data);
   const code =
     parsedCode.success && parsedCode.data ? parsedCode.data : null;
 
@@ -292,7 +317,13 @@ export async function placeOrder(
     try {
       return await prisma.$transaction(
         (tx) =>
-          createPendingOrder(tx, parsedUser.data, parsedShipping.data, code),
+          createPendingOrder(
+            tx,
+            parsedUser.data,
+            parsedShipping.data,
+            code,
+            normalizedGift
+          ),
         ORDER_TRANSACTION_OPTIONS
       );
     } catch (error) {
@@ -315,7 +346,8 @@ async function createPendingOrder(
   tx: Prisma.TransactionClient,
   userId: string,
   shipping: z.output<typeof shippingInputSchema>,
-  discountCode: string | null
+  discountCode: string | null,
+  gift: NormalizedGiftInput
 ): Promise<PlaceOrderResult> {
   const cart = await tx.cart.findUnique({
     where: { userId },
@@ -349,7 +381,9 @@ async function createPendingOrder(
   }
 
   const settingRows = await tx.setting.findMany({
-    where: { key: { in: ["shippingCost", "freeShippingThreshold"] } },
+    where: {
+      key: { in: ["shippingCost", "freeShippingThreshold", "giftFee"] },
+    },
     select: { key: true, value: true },
   });
   const settings = resolveShippingSettings(settingRows);
@@ -419,7 +453,12 @@ async function createPendingOrder(
     appliedCode = discount.code;
   }
 
-  const totals = calculateTotals({ subtotal, discountAmount, ...settings });
+  const totals = calculateTotals({
+    subtotal,
+    discountAmount,
+    ...settings,
+    isGift: gift.isGift,
+  });
   const orderNumber = generateOrderNumber();
   const order = await tx.order.create({
     data: {
@@ -431,6 +470,9 @@ async function createPendingOrder(
       shippingCost: totals.shippingCost,
       discountAmount: totals.discountAmount,
       discountCode: appliedCode,
+      isGift: gift.isGift,
+      giftMessage: gift.giftMessage,
+      giftFee: totals.giftFee,
       total: totals.total,
       ...shipping,
       items: {

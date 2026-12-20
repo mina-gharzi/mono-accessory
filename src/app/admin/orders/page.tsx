@@ -300,6 +300,11 @@ function OrderRow({ order }: { order: AdminOrderListItem }) {
 
       <td className="whitespace-nowrap px-4 py-3 font-medium">
         {formatPrice(order.total)}
+        {order.isGift ? (
+          <span className="mt-1 inline-flex items-center rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[11px] font-medium text-primary">
+            هدیه
+          </span>
+        ) : null}
       </td>
 
       <td className="px-4 py-3">

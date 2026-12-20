@@ -3,10 +3,12 @@ import { prisma } from "@/server/db";
 
 export const DEFAULT_SHIPPING_COST = 60_000;
 export const DEFAULT_FREE_SHIPPING_THRESHOLD = 1_500_000;
+export const DEFAULT_GIFT_FEE = 0;
 
 export type ShippingSettings = {
   shippingCost: number;
   freeShippingThreshold: number;
+  giftFee: number;
 };
 
 export type CalculateTotalsInput = {
@@ -14,12 +16,15 @@ export type CalculateTotalsInput = {
   discountAmount?: number;
   shippingCost: number;
   freeShippingThreshold: number;
+  giftFee?: number;
+  isGift?: boolean;
 };
 
 export type CartTotals = {
   subtotal: number;
   discountAmount: number;
   shippingCost: number;
+  giftFee: number;
   total: number;
   amountToFreeShipping: number;
 };
@@ -33,6 +38,8 @@ export function calculateTotals({
   discountAmount = 0,
   shippingCost,
   freeShippingThreshold,
+  giftFee = 0,
+  isGift = false,
 }: CalculateTotalsInput): CartTotals {
   const safeSubtotal = safeAmount(subtotal);
   const safeDiscount = Math.min(safeAmount(discountAmount), safeSubtotal);
@@ -43,17 +50,19 @@ export function calculateTotals({
     discountedSubtotal === 0 || discountedSubtotal >= safeThreshold
       ? 0
       : safeShippingCost;
+  const appliedGiftFee = isGift ? safeAmount(giftFee) : 0;
 
   return {
     subtotal: safeSubtotal,
     discountAmount: safeDiscount,
     shippingCost: shipping,
-    total: discountedSubtotal + shipping,
+    giftFee: appliedGiftFee,
+    total: discountedSubtotal + shipping + appliedGiftFee,
     amountToFreeShipping: Math.max(0, safeThreshold - discountedSubtotal),
   };
 }
 
-const settingAmountSchema = z.coerce.number().int().nonnegative();
+export const settingAmountSchema = z.coerce.number().int().nonnegative();
 
 function parseSettingAmount(
   value: string | undefined,
@@ -78,12 +87,15 @@ export function resolveShippingSettings(
       values.get("freeShippingThreshold"),
       DEFAULT_FREE_SHIPPING_THRESHOLD
     ),
+    giftFee: parseSettingAmount(values.get("giftFee"), DEFAULT_GIFT_FEE),
   };
 }
 
 export async function getShippingSettings(): Promise<ShippingSettings> {
   const rows = await prisma.setting.findMany({
-    where: { key: { in: ["shippingCost", "freeShippingThreshold"] } },
+    where: {
+      key: { in: ["shippingCost", "freeShippingThreshold", "giftFee"] },
+    },
     select: { key: true, value: true },
   });
 

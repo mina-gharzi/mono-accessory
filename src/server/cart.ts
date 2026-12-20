@@ -6,6 +6,7 @@ import { prisma } from "./db";
 import {
   calculateTotals,
   DEFAULT_FREE_SHIPPING_THRESHOLD,
+  DEFAULT_GIFT_FEE,
   DEFAULT_SHIPPING_COST,
   getShippingSettings,
   type CartTotals,
@@ -152,6 +153,7 @@ export async function getCart(userId: string): Promise<Cart> {
     return emptyCart({
       shippingCost: DEFAULT_SHIPPING_COST,
       freeShippingThreshold: DEFAULT_FREE_SHIPPING_THRESHOLD,
+      giftFee: DEFAULT_GIFT_FEE,
     });
   }
 

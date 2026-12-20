@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Circle,
   CreditCard,
+  Gift,
   MapPin,
   Package,
   XCircle,
@@ -246,6 +247,27 @@ export default async function OrderPage({
               </div>
             </dl>
           </section>
+
+          {order.isGift ? (
+            <section
+              aria-label="بستهندی هدیه"
+              className="rounded-lg border border-primary/30 bg-primary/5 p-5 sm:p-6"
+            >
+              <h2 className="mb-3 flex items-center gap-2 font-heading text-lg font-bold text-dark">
+                <Gift className="size-4 text-primary" aria-hidden="true" />
+                هدیه
+              </h2>
+              {order.giftMessage ? (
+                <p className="whitespace-pre-line text-sm leading-7 text-foreground">
+                  {order.giftMessage}
+                </p>
+              ) : (
+                <p className="text-sm leading-7 text-muted-foreground">
+                  پیام هدیه‌ای ثبت نشده است.
+                </p>
+              )}
+            </section>
+          ) : null}
         </div>
 
         <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
@@ -285,6 +307,16 @@ export default async function OrderPage({
                   </dt>
                   <dd className="font-medium text-foreground">
                     {formatPrice(order.discountAmount)}
+                  </dd>
+                </div>
+              ) : null}
+              {order.isGift ? (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">بستهندی هدیه</dt>
+                  <dd className="font-medium text-foreground">
+                    {order.giftFee === 0
+                      ? "رایگان"
+                      : formatPrice(order.giftFee)}
                   </dd>
                 </div>
               ) : null}

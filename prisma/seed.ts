@@ -458,6 +458,7 @@ const collections: SeedCollection[] = [
 const settings = [
   { key: "shippingCost", value: "60000" },
   { key: "freeShippingThreshold", value: "1500000" },
+  { key: "giftFee", value: "30000" },
 ];
 
 const productImagesDirectory = path.join(
