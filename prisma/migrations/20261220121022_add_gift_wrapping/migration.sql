@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Order" ADD COLUMN     "giftFee" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "giftMessage" TEXT,
+ADD COLUMN     "isGift" BOOLEAN NOT NULL DEFAULT false;
