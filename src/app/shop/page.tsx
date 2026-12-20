@@ -142,8 +142,8 @@ async function ShopResults({
             </Reveal>
           ) : (
             <EmptyState
-              title="محصولی با این فیلترها پیدا نشد"
-              description="فیلترها را تغییر دهید یا همهٔ فیلترها را پاک کنید."
+              title="چیزی با این فیلترها پیدا نشد"
+              description="شاید ترکیب مناسبی نباشد؛ فیلترها را تغییر دهید یا همه را پاک کنید."
               action={
                 hasActiveFilters(query) ? (
                   <Button asChild>
@@ -163,6 +163,7 @@ async function ShopResults({
                   </Button>
                 ) : undefined
               }
+              showShopLink
             />
           )}
 

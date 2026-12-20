@@ -40,12 +40,12 @@ export default function NotFound() {
         </p>
 
         <h1 className="mt-3 font-heading text-3xl font-extrabold text-dark sm:text-4xl">
-          این صفحه پیدا نشد
+          چیزی اینجا پیدا نشد
         </h1>
 
         <p className="mt-3 max-w-md text-sm leading-8 text-muted-foreground">
-          ممکن است آدرس تغییر کرده باشد یا صفحه هنوز آماده نشده باشد. می‌توانید
-          محصول موردنظر را جستجو کنید یا از فروشگاه ادامه دهید.
+          شاید آدرس تغییر کرده باشد. می‌توانید
+          محصول موردنظر را جستجو کنید یا دوباره از فروشگاه شروع کنید.
         </p>
 
         <form
@@ -73,7 +73,7 @@ export default function NotFound() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Button asChild>
             <Link href="/shop">
-              فروشگاه
+              بازگشت به فروشگاه
               <ArrowLeft className="size-4" aria-hidden="true" />
             </Link>
           </Button>

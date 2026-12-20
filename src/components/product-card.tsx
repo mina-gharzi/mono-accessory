@@ -11,6 +11,7 @@ export type ProductCardProduct = {
   price: number;
   compareAtPrice: number | null;
   image: { url: string; alt: string } | null;
+  secondImage: { url: string; alt: string } | null;
   inStock: boolean;
 };
 
@@ -32,7 +33,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
   return (
     <article
       className={cn(
-        "group relative flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-2 transition-all duration-300 motion-reduce:transition-none",
+        "group product-card relative flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-2 transition-all duration-300 motion-reduce:transition-none",
         "hover:border-primary/40 hover:shadow-lg hover:shadow-dark/5 motion-safe:hover:-translate-y-0.5",
         className
       )}
@@ -44,7 +45,11 @@ export function ProductCard({ product, className }: ProductCardProps) {
       />
 
       <div className="relative aspect-4/5 overflow-hidden rounded-xl bg-secondary/60">
-        <ProductCardImage image={product.image} inStock={product.inStock} />
+        <ProductCardImage
+          image={product.image}
+          secondImage={product.secondImage}
+          inStock={product.inStock}
+        />
 
         {discount ? (
           <span className="absolute inset-s-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">

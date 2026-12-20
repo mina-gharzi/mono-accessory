@@ -41,10 +41,10 @@ export default async function WishlistPage() {
         <EmptyState
           icon={<Heart className="size-5" />}
           title="فهرست علاقه‌مندی‌ها خالی است"
-          description="با زدن قلب روی هر محصول، آن را برای بعد ذخیره کنید."
+          description="همین حالا قطعه‌هایی را که دوست دارید ذخیره کنید؛ بعداً پیدا کردنشان آسان است."
           action={
             <Button asChild>
-              <Link href="/shop">رفتن به فروشگاه</Link>
+              <Link href="/shop">بازگشت به فروشگاه</Link>
             </Button>
           }
         />

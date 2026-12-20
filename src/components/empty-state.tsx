@@ -1,5 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { PackageOpen } from "lucide-react";
+import { ArrowLeft, PackageOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type EmptyStateProps = {
@@ -7,6 +8,7 @@ type EmptyStateProps = {
   description?: string;
   action?: ReactNode;
   icon?: ReactNode;
+  showShopLink?: boolean;
   className?: string;
 };
 
@@ -15,6 +17,7 @@ export function EmptyState({
   description,
   action,
   icon,
+  showShopLink = false,
   className,
 }: EmptyStateProps) {
   return (
@@ -36,7 +39,20 @@ export function EmptyState({
           {description}
         </p>
       ) : null}
-      {action ? <div className="mt-6">{action}</div> : null}
+      {action || showShopLink ? (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {action}
+          {showShopLink ? (
+            <Link
+              href="/shop"
+              className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-primary hover:text-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              بازگشت به فروشگاه
+              <ArrowLeft className="size-4" aria-hidden="true" />
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

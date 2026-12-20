@@ -44,11 +44,11 @@ export default async function CartPage() {
 
       {cart.lines.length === 0 ? (
         <EmptyState
-          title="سبد خرید شما خالی است"
+          title="سبدتان خالی است"
           description="هنوز قطعه‌ای به سبد خرید اضافه نکرده‌اید. از فروشگاه موارد مورد علاقه‌تان را انتخاب کنید."
           action={
             <Button asChild>
-              <Link href="/shop">رفتن به فروشگاه</Link>
+              <Link href="/shop">بازگشت به فروشگاه</Link>
             </Button>
           }
         />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Eye, Gem, Sparkles, Sun } from "lucide-react";
 import { Container } from "@/components/container";
@@ -69,6 +70,37 @@ export default function AboutPage() {
             روزمره و کیفیت جزئیات شکل گرفته است.
           </p>
         </header>
+
+        <section
+          aria-labelledby="mono-story"
+          className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16"
+        >
+          <Reveal>
+            <div className="relative aspect-4/5 overflow-hidden rounded-3xl bg-secondary/60 sm:aspect-3/2 lg:aspect-4/3">
+              <Image
+                src="/images/collections/collection-necklaces.jpg"
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+          </Reveal>
+          <div className="flex flex-col gap-5">
+            <Reveal>
+              <h2
+                id="mono-story"
+                className="font-heading text-3xl font-extrabold text-dark sm:text-4xl lg:text-5xl"
+              >
+                داستان <span dir="ltr">MONO</span>
+              </h2>
+            </Reveal>
+            <p className="max-w-xl text-base leading-9 text-muted-foreground">
+              مونو از علاقه به قطعات ساده و ماندگار شروع شد؛ اکسسوری‌هایی که
+              هر روز با لباس‌هایتان هماهنگ اند و نیازی به مناسبت خاص ندارند.
+            </p>
+          </div>
+        </section>
 
         <section
           aria-labelledby="about-story"

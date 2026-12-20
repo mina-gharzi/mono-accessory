@@ -21,7 +21,7 @@ export const productCardSelect = {
   compareAtPrice: true,
   images: {
     orderBy: { sortOrder: "asc" },
-    take: 1,
+    take: 2,
     select: { url: true, alt: true },
   },
   _count: {
@@ -41,6 +41,7 @@ export function toProductCard(row: ProductCardRow): ProductCardProduct {
     price: row.price,
     compareAtPrice: row.compareAtPrice,
     image: row.images[0] ?? null,
+    secondImage: row.images[1] ?? null,
     inStock: row._count.variants > 0,
   };
 }

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import {
+  AnnouncementBar,
+  AnnouncementBarFallback,
+} from "@/components/layout/announcement-bar";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { HeaderSkeleton } from "@/components/layout/header-skeleton";
@@ -85,6 +89,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MotionProvider>
             <Suspense fallback={null}>
               <WishlistSeed />
+            </Suspense>
+            <Suspense fallback={<AnnouncementBarFallback />}>
+              <AnnouncementBar />
             </Suspense>
             <CartSheetProvider>
               <Suspense fallback={<HeaderSkeleton />}>

@@ -115,3 +115,42 @@
     color: rgb(45 0 0);
   }
 }
+
+@layer components {
+  .product-card-image {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    transition: opacity 300ms ease;
+  }
+
+  .product-card:has(.product-card-image--secondary) .product-card-image--secondary {
+    opacity: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .product-card:has(.product-card-image--secondary):is(
+        :hover,
+        :has(:focus-visible)
+      )
+      .product-card-image--primary {
+      opacity: 0;
+    }
+
+    .product-card:has(.product-card-image--secondary):is(
+        :hover,
+        :has(:focus-visible)
+      )
+      .product-card-image--secondary {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-card-image {
+      transition: none;
+    }
+  }
+}

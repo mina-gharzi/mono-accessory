@@ -51,8 +51,9 @@ async function CollectionsGrid() {
   if (collections.length === 0) {
     return (
       <EmptyState
-        title="هنوز کالکشنی ثبت نشده"
+        title="کالکشن‌های تازه در راهند"
         description="کالکشن‌ها پس از افزودن در این صفحه نمایش داده می‌شوند."
+        showShopLink
       />
     );
   }

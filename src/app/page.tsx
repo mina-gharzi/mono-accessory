@@ -54,11 +54,13 @@ const brandValues = [
 
 function Section({
   title,
+  subtitle,
   href,
   muted = false,
   children,
 }: {
   title: string;
+  subtitle?: string;
   href?: string;
   muted?: boolean;
   children: ReactNode;
@@ -67,7 +69,7 @@ function Section({
     <section className={cn("py-16 sm:py-24", muted && "bg-secondary/40")}>
       <Container className="flex flex-col gap-10">
         <Reveal>
-          <SectionHeading title={title} href={href} />
+          <SectionHeading title={title} subtitle={subtitle} href={href} />
         </Reveal>
         {children}
       </Container>
@@ -97,13 +99,29 @@ function GridSkeleton({ count = 4 }: { count?: number }) {
 
 function CollectionsSkeleton() {
   return (
-    <div
-      className="grid gap-4 sm:gap-5 md:grid-cols-3 md:grid-rows-2"
-      aria-hidden="true"
-    >
-      <div className="aspect-4/5 animate-pulse rounded-3xl bg-muted motion-reduce:animate-none md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-120" />
-      <div className="aspect-4/5 animate-pulse rounded-3xl bg-muted motion-reduce:animate-none md:aspect-auto md:min-h-58" />
-      <div className="aspect-4/5 animate-pulse rounded-3xl bg-muted motion-reduce:animate-none md:aspect-auto md:min-h-58" />
+    <div className="flex flex-col gap-14 sm:gap-20" aria-hidden="true">
+      {Array.from({ length: 3 }, (_, index) => {
+        const reversed = index % 2 === 1;
+
+        return (
+          <div
+            key={index}
+            className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16"
+          >
+            <div
+              className={cn(
+                "aspect-4/5 animate-pulse rounded-3xl bg-muted motion-reduce:animate-none sm:aspect-3/2 lg:aspect-4/3",
+                reversed && "lg:order-2"
+              )}
+            />
+            <div className={cn("flex flex-col gap-4", reversed && "lg:order-1")}>
+              <div className="h-9 w-2/3 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+              <div className="h-4 w-full max-w-md animate-pulse rounded bg-muted motion-reduce:animate-none" />
+              <div className="h-4 w-28 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -122,56 +140,56 @@ function OffersSkeleton() {
   );
 }
 
-function CollectionTile({
+function CollectionStory({
   collection,
-  featured = false,
+  index,
 }: {
   collection: HomeCollection;
-  featured?: boolean;
+  index: number;
 }) {
+  const reversed = index % 2 === 1;
+
   return (
-    <Link
-      href={`/collections/${collection.slug}`}
-      aria-label={collection.name}
-      className={cn(
-        "group relative flex overflow-hidden rounded-3xl bg-dark text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        featured
-          ? "aspect-4/5 md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-120"
-          : "aspect-4/5 md:aspect-auto md:min-h-58"
-      )}
-    >
-      <Image
-        src={collection.image}
-        alt=""
-        fill
-        sizes={
-          featured
-            ? "(min-width: 768px) 66vw, 100vw"
-            : "(min-width: 768px) 33vw, 100vw"
-        }
-        className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.04]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-t from-dark/75 via-dark/10 to-transparent"
-      />
-      <div className="relative mt-auto flex w-full items-end justify-between gap-4 p-5 sm:p-7">
-        <h3
+    <Reveal delay={index * 0.04}>
+      <Link
+        href={`/collections/${collection.slug}`}
+        className="group grid items-center gap-8 rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:grid-cols-2 lg:gap-16"
+      >
+        <div
           className={cn(
-            "font-heading font-extrabold",
-            featured ? "text-2xl sm:text-3xl" : "text-xl"
+            "relative aspect-4/5 overflow-hidden rounded-3xl bg-secondary/60 sm:aspect-3/2 lg:aspect-4/3",
+            reversed && "lg:order-2"
           )}
         >
-          {collection.name}
-        </h3>
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground text-dark transition-transform duration-300 motion-safe:group-hover:-translate-x-1"
-        >
-          <ArrowLeft className="size-4" />
-        </span>
-      </div>
-    </Link>
+          <Image
+            src={collection.image}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+
+        <div className={cn("flex flex-col gap-5", reversed && "lg:order-1")}>
+          <p className="text-[11px] font-medium tracking-[0.35em] text-primary">
+            MONO COLLECTION
+          </p>
+          <h3 className="font-heading text-3xl font-extrabold leading-[1.25] text-dark sm:text-4xl lg:text-5xl">
+            {collection.name}
+          </h3>
+          <p className="max-w-md text-sm leading-8 text-muted-foreground sm:text-base">
+            {collection.description}
+          </p>
+          <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-primary">
+            مشاهده مجموعه
+            <ArrowLeft
+              className="size-4 transition-transform duration-300 motion-safe:group-hover:-translate-x-0.5 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </span>
+        </div>
+      </Link>
+    </Reveal>
   );
 }
 
@@ -181,23 +199,23 @@ async function CollectionsGrid() {
   if (collections.length === 0) {
     return (
       <EmptyState
-        title="هنوز مجموعه‌ای ثبت نشده"
-        description="مجموعه‌ها پس از افزودن در فروشگاه نمایش داده می‌شوند."
+        title="مجموعه‌ای در راه است"
+        description="کالکشن‌های مونو به زودی اینجا معرفی می‌شوند؛ تا آن وقت می‌توانید فروشگاه را بگردید."
+        showShopLink
       />
     );
   }
 
-  const [featured, ...rest] = collections;
-
   return (
-    <Reveal delay={0.05}>
-      <div className="grid gap-4 sm:gap-5 md:grid-cols-3 md:grid-rows-2">
-        <CollectionTile collection={featured} featured />
-        {rest.map((collection) => (
-          <CollectionTile key={collection.slug} collection={collection} />
-        ))}
-      </div>
-    </Reveal>
+    <div className="flex flex-col gap-14 sm:gap-20">
+      {collections.map((collection, index) => (
+        <CollectionStory
+          key={collection.slug}
+          collection={collection}
+          index={index}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -207,8 +225,9 @@ async function NewArrivalsGrid() {
   if (products.length === 0) {
     return (
       <EmptyState
-        title="هنوز محصول تازه‌ای نیست"
-        description="به‌زودی قطعه‌های جدید به فروشگاه اضافه می‌شوند."
+        title="چیز تازه‌ای در راه است"
+        description="قطعه‌های جدید مونو به زودی معرفی می‌شوند؛ تا آن وقت از مجموعهٔ فعلی دیدن کنید."
+        showShopLink
       />
     );
   }
@@ -226,8 +245,9 @@ async function BestSellersRow() {
   if (products.length === 0) {
     return (
       <EmptyState
-        title="هنوز فروشی ثبت نشده"
+        title="انتخاب‌های محبوب در راهند"
         description="پس از ثبت سفارش‌ها، پرفروش‌ترین قطعه‌ها اینجا نمایش داده می‌شوند."
+        showShopLink
       />
     );
   }
@@ -253,8 +273,9 @@ async function RecommendedGrid() {
   if (products.length === 0) {
     return (
       <EmptyState
-        title="هنوز محصول منتخبی نیست"
+        title="پیشنهادی ویژه در راه است"
         description="محصولات منتخب مونو به‌زودی اینجا نمایش داده می‌شوند."
+        showShopLink
       />
     );
   }
@@ -338,7 +359,10 @@ export default function Home() {
     <div className="flex flex-1 flex-col">
       <Hero />
 
-      <Section title="مجموعه‌ها">
+      <Section
+        title="مجموعه‌ها"
+        subtitle="قطعه‌هایی برای روزهای معمولی؛ از گردنبندهای ساده تا عینک‌هایی که هر روز همراهتان هستند."
+      >
         <Suspense fallback={<CollectionsSkeleton />}>
           <CollectionsGrid />
         </Suspense>
