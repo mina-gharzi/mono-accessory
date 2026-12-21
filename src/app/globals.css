@@ -77,9 +77,6 @@
   --input: rgb(234 220 211);
   --ring: rgb(128 0 32);
 
-  /* Section rhythm */
-  --blush: rgb(251 242 236);
-
   /* Charts */
   --chart-1: rgb(128 0 32);
   --chart-2: rgb(45 0 0);
@@ -163,40 +160,6 @@
   @media (prefers-reduced-motion: reduce) {
     .product-card-image {
       transition: none;
-    }
-  }
-
-  .home-marquee {
-    overflow: hidden;
-  }
-
-  .home-marquee-track {
-    display: flex;
-    width: max-content;
-    min-width: 200%;
-    align-items: center;
-    animation: home-marquee 38s linear infinite;
-    will-change: transform;
-  }
-
-  .home-marquee:hover .home-marquee-track,
-  .home-marquee:focus-within .home-marquee-track {
-    animation-play-state: paused;
-  }
-
-  @keyframes home-marquee {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-    to {
-      transform: translate3d(-50%, 0, 0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .home-marquee-track {
-      animation: none;
-      transform: none;
     }
   }
 }

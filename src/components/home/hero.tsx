@@ -1,57 +1,63 @@
-import Image from "next/image";
 import Link from "next/link";
+import { getImageProps } from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/container";
 import { Button } from "@/components/ui/button";
+import { HeroMedia } from "./hero-media";
+
+const imageSizes = "(min-width: 1152px) 1152px, 100vw";
 
 export function Hero() {
+  const {
+    props: { srcSet: desktopSrcSet },
+  } = getImageProps({
+    alt: "",
+    sizes: imageSizes,
+    src: "/images/hero/hero-desktop.jpg",
+    width: 2400,
+    height: 1200,
+  });
+
+  const { props: mobile } = getImageProps({
+    alt: "",
+    sizes: imageSizes,
+    src: "/images/hero/hero-mobile.jpg",
+    width: 1080,
+    height: 1440,
+    loading: "eager",
+    fetchPriority: "high",
+  });
+
   return (
-    <section className="border-b border-primary/10 pt-6 pb-10 sm:pt-10 sm:pb-14">
+    <section className="pt-6 sm:pt-10">
       <Container>
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
-          <div className="flex max-w-xl flex-col items-start">
-            <p className="text-xs font-medium tracking-[0.18em] text-primary/75">
-              رویای درخششِ تو
-            </p>
+        <div className="relative isolate flex aspect-4/5 overflow-hidden rounded-3xl bg-dark sm:aspect-2/1">
+          <HeroMedia desktopSrcSet={desktopSrcSet} mobile={mobile} />
 
-            <h1 className="mt-5 font-heading text-5xl leading-[1.08] font-extrabold text-dark sm:text-6xl lg:text-7xl">
-              درخششِ ساده،
-              <span className="mt-2 block text-primary">همیشگی</span>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-dark/80 via-dark/10 to-transparent sm:bg-linear-to-l sm:from-dark/70 sm:via-dark/10 sm:to-transparent"
+          />
+
+          <div className="relative mt-auto flex flex-col items-start gap-6 p-6 sm:my-auto sm:p-12 lg:p-16">
+            <p className="text-[11px] font-medium tracking-[0.4em] text-primary-foreground/80">
+              MONO
+            </p>
+            <h1 className="font-heading text-4xl font-extrabold leading-[1.3] text-primary-foreground sm:text-5xl lg:text-6xl">
+              درخشش ساده،
+              <br />
+              برای هر روز.
             </h1>
-
-            <p className="mt-6 max-w-md text-base leading-8 text-muted-foreground sm:text-lg">
-              جواهرات استیل و اکسسوری‌هایی که هر روز کنارتان می‌مانند؛ ظریف،
-              بادوام و ساختنی برای استایل خودتان.
-            </p>
-
             <Button
               asChild
               size="lg"
-              className="mt-8 h-12 rounded-full px-8 text-base"
+              className="rounded-full bg-primary-foreground px-7 text-dark hover:bg-primary-foreground/90"
             >
               <Link href="/shop">
-                خرید از مجموعه
-                <ArrowLeft className="size-4" />
+                مشاهدهٔ فروشگاه
+                <ArrowLeft className="size-4" aria-hidden="true" />
               </Link>
             </Button>
-          </div>
-
-          <div className="mx-auto w-full max-w-[34rem] lg:max-w-none">
-            <div className="arch-frame relative aspect-[4/5] bg-secondary/40">
-              <Image
-                src="/images/hero/hero-mobile.jpg"
-                alt="اکسسوری‌های مونو در نمای نزدیک"
-                fill
-                priority
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 42vw, (min-width: 640px) 70vw, 92vw"
-                className="object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(255_249_242/0.02)_0%,rgb(45_0_0/0.08)_100%)]"
-              />
-            </div>
           </div>
         </div>
       </Container>
