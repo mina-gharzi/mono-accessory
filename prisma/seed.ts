@@ -75,6 +75,12 @@ const categories: SeedCategory[] = [
     image: "",
     sortOrder: 5,
   },
+  {
+    name: "جاکلیدی",
+    slug: "keychains",
+    image: "/images/products/keychain-leather-tag-1.jpg",
+    sortOrder: 6,
+  },
 ];
 
 // Previous seed slugs, renamed in place so re-running the seed does not leave
@@ -242,6 +248,7 @@ const products: SeedProduct[] = [
     categorySlug: "necklaces",
     isFeatured: true,
     soldCount: 64,
+    image: "/images/products/set-drop-gold-1.jpg",
     variants: [{ color: "طلایی", colorCode: "GD", stock: 8 }],
   },
   {
@@ -405,6 +412,278 @@ const products: SeedProduct[] = [
       { color: "نقره‌ای", colorCode: "SL", stock: 28 },
     ],
   },
+  {
+    code: "MN-501",
+    name: "انگشتر پاپیون طلایی",
+    slug: "ring-bow-gold",
+    description:
+      "انگشتر ظریف با طرح پاپیون و روکش طلایی؛ انتخابی شاد برای استایل روزمره. فرم سبک آن به‌راحتی با بقیهٔ اکسسوری‌ها ست می‌شود.",
+    specs: {
+      جنس: "استیل ضدزنگ",
+      "روکش": "طلایی",
+      "طرح": "پاپیون",
+    },
+    price: 240000,
+    categorySlug: "rings",
+    isFeatured: true,
+    soldCount: 0,
+    variants: [{ color: "طلایی", colorCode: "GD", stock: 14 }],
+  },
+  {
+    code: "MN-502",
+    name: "انگشتر قلب طلایی",
+    slug: "ring-heart-gold",
+    description:
+      "انگشتر با طرح قلب و روکش طلایی؛ ظریف و مناسب استفادهٔ روزمره. فرم سادهٔ آن به‌تنهایی یا کنار انگشترهای دیگر خوب دیده می‌شود.",
+    specs: {
+      جنس: "استیل ضدزنگ",
+      "روکش": "طلایی",
+      "طرح": "قلب",
+    },
+    price: 220000,
+    categorySlug: "rings",
+    isFeatured: false,
+    soldCount: 0,
+    variants: [{ color: "طلایی", colorCode: "GD", stock: 16 }],
+  },
+  {
+    code: "MN-503",
+    name: "انگشتر پیچ طلایی",
+    slug: "ring-wrap-gold",
+    description:
+      "انگشتر باز با فرم پیچ‌دار و روکش طلایی؛ ظاهر مینیمال و چشم‌گیر. طراحی قابل تنظیم آن برای استفادهٔ روزمره راحت است.",
+    specs: {
+      جنس: "استیل ضدزنگ",
+      "روکش": "طلایی",
+      سایز: "قابل تنظیم",
+    },
+    price: 260000,
+    categorySlug: "rings",
+    isFeatured: false,
+    soldCount: 0,
+    variants: [{ color: "طلایی", colorCode: "GD", stock: 12 }],
+  },
+  {
+    code: "MN-504",
+    name: "گوشواره پاپیون قرمز",
+    slug: "earrings-bow-red",
+    description:
+      "گوشوارهٔ طرح پاپیون با رنگ قرمز گرم و جزئیات ظریف. برای استایل‌های روزمره و دخترانه یک انتخاب پرانرژی است.",
+    specs: {
+      جنس: "آلیاژ فلز",
+      رنگ: "قرمز",
+      "طرح": "پاپیون",
+    },
+    price: 190000,
+    categorySlug: "earrings",
+    isFeatured: false,
+    soldCount: 0,
+    variants: [{ color: "قرمز", colorCode: "RD", stock: 16 }],
+  },
+  {
+    code: "MN-505",
+    name: "گوشواره پاپیون طلایی",
+    slug: "earrings-bow-gold",
+    description:
+      "گوشوارهٔ پاپیونی با روکش طلایی و فرم ظریف. برای تیپ‌های ساده و شیک، جلوه‌ای ملایم و زنانه ایجاد می‌کند.",
+    specs: {
+      جنس: "استیل ضدزنگ",
+      "روکش": "طلایی",
+      "طرح": "پاپیون",
+    },
+    price: 290000,
+    categorySlug: "earrings",
+    isFeatured: true,
+    soldCount: 0,
+    variants: [{ color: "طلایی", colorCode: "GD", stock: 10 }],
+  },
+  {
+    code: "MN-506",
+    name: "گوشواره حلقه‌ای قلب قرمز",
+    slug: "earrings-heart-red",
+    description:
+      "گوشوارهٔ حلقه‌ای با آویز قلب قرمز و جلوه‌ای دلنشین. برای ست‌شدن با لباس‌های ساده و اضافه‌کردن یک نقطهٔ رنگی مناسب است.",
+    specs: {
+      جنس: "آلیاژ فلز",
+      رنگ: "قرمز و طلایی",
+      "طرح": "قلب",
+    },
+    price: 340000,
+    categorySlug: "earrings",
+    isFeatured: true,
+    soldCount: 0,
+    variants: [{ color: "قرمز", colorCode: "RD", stock: 18 }],
+  },
+  {
+    code: "MN-507",
+    name: "گردنبند حرف طلایی",
+    slug: "necklace-initial-gold",
+    description:
+      "گردنبند ظریف با آویز حرف و روکش طلایی؛ مناسب استفادهٔ روزمره و لایه‌ای کردن. طراحی سادهٔ آن به‌راحتی با استایل‌های مختلف هماهنگ می‌شود.",
+    specs: {
+      جنس: "استیل ضدزنگ",
+      "روکش": "طلایی",
+      "طرح": "حرف",
+    },
+    price: 460000,
+    categorySlug: "necklaces",
+    isFeatured: true,
+    soldCount: 0,
+    variants: [{ color: "طلایی", colorCode: "GD", stock: 15 }],
+  },
+  {
+    code: "MN-508",
+    name: "گردنبند آویز لاله",
+    slug: "necklace-tulip-pendant",
+    description:
+      "گردنبند با آویز لاله و روکش طلایی؛ ظریف و چشم‌نواز برای استفادهٔ روزمره. فرم گل‌دار آن حس لطیفی به استایل می‌دهد.",
+    specs: {
+      جنس: "استیل ضدزنگ",
+      "روکش": "طلایی",
+      "طرح": "لاله",
+    },
+    price: 520000,
+    categorySlug: "necklaces",
+    isFeatured: false,
+    soldCount: 0,
+    variants: [{ color: "طلایی", colorCode: "GD", stock: 11 }],
+  },
+  {
+    code: "MN-510",
+    name: "عینک آفتابی بیضی لاک‌پشتی",
+    slug: "sunglasses-oval-tortoise",
+    description:
+      "عینک آفتابی با فرم بیضی و فریم لاک‌پشتی؛ ظاهری گرم و کلاسیک. برای استفادهٔ روزمره در روزهای آفتابی انتخابی راحت و شیک است.",
+    specs: {
+      فریم: "استات",
+      رنگ: "لاک‌پشتی",
+      فرم: "بیضی",
+    },
+    price: 1290000,
+    categorySlug: "sunglasses",
+    isFeatured: true,
+    soldCount: 0,
+    variants: [{ color: "لاک‌پشتی", colorCode: "TR", stock: 9 }],
+  },
+  {
+    code: "MN-511",
+    name: "عینک آفتابی بیضی قاب فلزی",
+    slug: "sunglasses-oval-metal",
+    description:
+      "عینک آفتابی بیضی با قاب فلزی و طراحی مینیمال. سبک بودن و فرم سادهٔ آن برای استایل‌های روزمره مناسب است.",
+    specs: {
+      فریم: "فلز",
+      فرم: "بیضی",
+      "سبک": "مینیمال",
+    },
+    price: 1450000,
+    categorySlug: "sunglasses",
+    isFeatured: false,
+    soldCount: 0,
+    variants: [{ color: "نقره‌ای", colorCode: "SL", stock: 8 }],
+  },
+  {
+    code: "MN-512",
+    name: "ساعت بند چرمی زرشکی",
+    slug: "watch-leather-burgundy",
+    description:
+      "ساعت مچی با بند چرمی زرشکی و صفحهٔ ساده؛ ترکیبی گرم و شیک برای استفادهٔ روزانه. بند چرمی آن حس کلاسیک و راحتی دارد.",
+    specs: {
+      بند: "چرمی",
+      رنگ: "زرشکی",
+      "سبک": "کلاسیک",
+    },
+    price: 1690000,
+    categorySlug: "accessories",
+    isFeatured: true,
+    soldCount: 0,
+    variants: [{ color: "زرشکی", colorCode: "BG", stock: 10 }],
+  },
+  {
+    code: "MN-513",
+    name: "ساعت مستطیلی بند چرمی",
+    slug: "watch-tank-leather",
+    description:
+      "ساعت مچی با قاب مستطیلی و بند چرمی؛ ظاهری مرتب و مینیمال. برای استایل‌های رسمی و روزمره به‌راحتی ست می‌شود.",
+    specs: {
+      بند: "چرمی",
+      فرم: "مستطیلی",
+      "سبک": "مینیمال",
+    },
+    price: 1890000,
+    categorySlug: "accessories",
+    isFeatured: false,
+    soldCount: 0,
+    variants: [{ color: "قهوه‌ای", colorCode: "BR", stock: 8 }],
+  },
+  {
+    code: "MN-514",
+    name: "کیف دوشی هوبو قهوه‌ای",
+    slug: "bag-hobo-brown",
+    description:
+      "کیف دوشی هوبو با رنگ قهوه‌ای و فرم نرم؛ مناسب استفادهٔ روزمره. فضای داخلی مناسب و بند راحت آن را برای همراهی روزانه کاربردی می‌کند.",
+    specs: {
+      جنس: "چرم مصنوعی",
+      رنگ: "قهوه‌ای",
+      مدل: "هوبو",
+    },
+    price: 2390000,
+    categorySlug: "accessories",
+    isFeatured: true,
+    soldCount: 0,
+    variants: [{ color: "قهوه‌ای", colorCode: "BR", stock: 12 }],
+  },
+  {
+    code: "MN-515",
+    name: "ست گیره‌ی مو کلاچ",
+    slug: "hair-clip-claw-set",
+    description:
+      "ست گیرهٔ مو کلاچ در رنگ‌های ملایم و کاربردی برای جمع‌کردن مو. طراحی سادهٔ آن برای استفادهٔ روزمره و استایل‌های راحت مناسب است.",
+    specs: {
+      نوع: "گیره کلاچ",
+      "تعداد": "ست",
+      "کاربری": "روزمره",
+    },
+    price: 260000,
+    categorySlug: "accessories",
+    isFeatured: false,
+    soldCount: 0,
+    variants: [{ color: "چند رنگ", colorCode: "MX", stock: 20 }],
+  },
+  {
+    code: "MN-516",
+    name: "جاکلیدی چرمی بندی",
+    slug: "keychain-leather-strap",
+    description:
+      "جاکلیدی چرمی با بند کوتاه و جزئیات فلزی؛ جمع‌وجور و کاربردی برای استفادهٔ روزمره. طراحی سادهٔ آن برای هدیه دادن هم مناسب است.",
+    specs: {
+      جنس: "چرم مصنوعی",
+      "نوع": "بندی",
+      "کاربری": "جاکلیدی",
+    },
+    price: 150000,
+    categorySlug: "keychains",
+    isFeatured: false,
+    soldCount: 0,
+    variants: [{ color: "قهوه‌ای", colorCode: "BR", stock: 18 }],
+  },
+  {
+    code: "MN-517",
+    name: "جاکلیدی چرمی پلاک‌دار",
+    slug: "keychain-leather-tag",
+    description:
+      "جاکلیدی چرمی با پلاک فلزی و فرم مینیمال؛ مناسب کلیدها یا کیف. ساختار سادهٔ آن استفادهٔ روزمره را راحت می‌کند.",
+    specs: {
+      جنس: "چرم مصنوعی",
+      "نوع": "پلاک‌دار",
+      "کاربری": "جاکلیدی",
+    },
+    price: 170000,
+    categorySlug: "keychains",
+    isFeatured: true,
+    soldCount: 0,
+    variants: [{ color: "قهوه‌ای", colorCode: "BR", stock: 16 }],
+  },
 ];
 
 const collections: SeedCollection[] = [
@@ -436,6 +715,21 @@ const collections: SeedCollection[] = [
       "watch-metal",
       "set-necklace-earrings",
       "necklace-steel-layered",
+      "ring-bow-gold",
+      "ring-wrap-gold",
+      "earrings-bow-red",
+      "earrings-bow-gold",
+      "earrings-heart-red",
+      "necklace-initial-gold",
+      "necklace-tulip-pendant",
+      "sunglasses-oval-tortoise",
+      "sunglasses-oval-metal",
+      "watch-leather-burgundy",
+      "watch-tank-leather",
+      "bag-hobo-brown",
+      "hair-clip-claw-set",
+      "keychain-leather-strap",
+      "keychain-leather-tag",
     ],
   },
   {
@@ -451,6 +745,10 @@ const collections: SeedCollection[] = [
       "necklace-steel-gold",
       "earrings-pearl",
       "scarf-cotton",
+      "ring-bow-gold",
+      "ring-wrap-gold",
+      "keychain-leather-strap",
+      "keychain-leather-tag",
     ],
   },
 ];
@@ -459,6 +757,38 @@ const settings = [
   { key: "shippingCost", value: "60000" },
   { key: "freeShippingThreshold", value: "1500000" },
   { key: "giftFee", value: "30000" },
+];
+
+const productLooks: Array<{ productSlug: string; lookProductSlugs: string[] }> = [
+  {
+    // set-drop-gold was mapped to the existing set-necklace-earrings product.
+    productSlug: "set-necklace-earrings",
+    lookProductSlugs: [
+      "necklace-tulip-pendant",
+      "earrings-bow-gold",
+      "ring-wrap-gold",
+    ],
+  },
+  {
+    productSlug: "bag-hobo-brown",
+    lookProductSlugs: [
+      "watch-leather-burgundy",
+      "earrings-heart-red",
+      "necklace-initial-gold",
+    ],
+  },
+  {
+    productSlug: "sunglasses-oval-tortoise",
+    lookProductSlugs: [
+      "earrings-bow-gold",
+      "ring-bow-gold",
+      "hair-clip-claw-set",
+    ],
+  },
+  {
+    productSlug: "watch-tank-leather",
+    lookProductSlugs: ["ring-heart-gold", "necklace-initial-gold"],
+  },
 ];
 
 const productImagesDirectory = path.join(
@@ -758,6 +1088,31 @@ async function main() {
       where: { id: row.id },
       data: { products: { set: connect } },
     });
+  }
+
+  for (const look of productLooks) {
+    const productId = productIds.get(look.productSlug);
+    if (!productId) {
+      continue;
+    }
+
+    const lookProductIds = look.lookProductSlugs
+      .map((slug) => productIds.get(slug))
+      .filter((id): id is string => Boolean(id) && id !== productId)
+      .slice(0, 4);
+
+    await prisma.productLook.deleteMany({ where: { productId } });
+
+    if (lookProductIds.length > 0) {
+      await prisma.productLook.createMany({
+        data: lookProductIds.map((lookProductId, index) => ({
+          productId,
+          lookProductId,
+          position: index,
+        })),
+        skipDuplicates: true,
+      });
+    }
   }
 
   await seedDemoReviews(productIds);
