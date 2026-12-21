@@ -1,5 +1,10 @@
 import { z } from "zod";
 import { prisma } from "@/server/db";
+import { toEnglishDigits } from "@/server/auth/mobile";
+
+function normalizePromoCode(value: string): string {
+  return toEnglishDigits(value).trim().toUpperCase();
+}
 
 export const DEFAULT_SHIPPING_COST = 60_000;
 export const DEFAULT_FREE_SHIPPING_THRESHOLD = 1_500_000;
@@ -100,4 +105,198 @@ export async function getShippingSettings(): Promise<ShippingSettings> {
   });
 
   return resolveShippingSettings(rows);
+}
+
+
+export type PromoBannerSettings = {
+  enabled: boolean;
+  text: string;
+  code: string;
+  endsAt: string;
+};
+
+export type PromoBannerSettingsValues = {
+  promoBannerEnabled: string;
+  promoBannerText: string;
+  promoBannerCode: string;
+  promoBannerEndsAt: string;
+};
+
+export const promoBannerSettingsSchema = z
+  .object({
+    promoBannerEnabled: z
+      .string()
+      .optional()
+      .transform((value) => value === "true" || value === "on"),
+    promoBannerText: z.string().trim().max(80, "متن بنر حداکثر ۸۰ نویسه باشد."),
+    promoBannerCode: z
+      .string()
+      .trim()
+      .transform((value) => normalizePromoCode(value))
+      .refine((value) => value.length <= 20, "کد تخفیف نامعتبر است."),
+    promoBannerEndsAt: z.string().trim(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.promoBannerEnabled) return;
+
+    if (!data.promoBannerText) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["promoBannerText"],
+        message: "متن بنر را وارد کنید.",
+      });
+    }
+
+    if (!data.promoBannerCode) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["promoBannerCode"],
+        message: "کد تخفیف را انتخاب کنید.",
+      });
+    }
+
+    if (data.promoBannerEndsAt) {
+      const endsAt = parsePromoEndsAt(data.promoBannerEndsAt);
+      if (!endsAt) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["promoBannerEndsAt"],
+          message: "تاریخ پایان نامعتبر است.",
+        });
+      } else if (endsAt.getTime() < Date.now()) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["promoBannerEndsAt"],
+          message: "تاریخ پایان باید در آینده باشد.",
+        });
+      }
+    }
+  });
+
+export const PROMO_BANNER_SETTING_KEYS = [
+  "promoBannerEnabled",
+  "promoBannerText",
+  "promoBannerCode",
+  "promoBannerEndsAt",
+] as const;
+
+const TEHRAN_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const tehranDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Tehran",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function toTehranDateInput(value: Date): string {
+  return tehranDateFormatter.format(value);
+}
+
+export function parsePromoEndsAt(value: string): Date | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!TEHRAN_DATE_RE.test(trimmed)) return null;
+
+  const date = new Date(`${trimmed}T23:59:59.999+03:30`);
+  if (Number.isNaN(date.getTime()) || toTehranDateInput(date) !== trimmed) {
+    return null;
+  }
+
+  return date;
+}
+
+export function resolvePromoBannerSettings(
+  rows: { key: string; value: string }[]
+): PromoBannerSettings {
+  const values = new Map(rows.map((row) => [row.key, row.value]));
+  const endsAt = (values.get("promoBannerEndsAt") ?? "").trim();
+
+  return {
+    enabled: (values.get("promoBannerEnabled") ?? "") === "true",
+    text: (values.get("promoBannerText") ?? "").trim().slice(0, 80),
+    code: (values.get("promoBannerCode") ?? "").trim().toUpperCase(),
+    endsAt: TEHRAN_DATE_RE.test(endsAt) ? endsAt : "",
+  };
+}
+
+export async function getPromoBannerSettings(): Promise<PromoBannerSettings> {
+  const rows = await prisma.setting.findMany({
+    where: { key: { in: [...PROMO_BANNER_SETTING_KEYS] } },
+    select: { key: true, value: true },
+  });
+
+  return resolvePromoBannerSettings(rows);
+}
+
+export type PromoDiscountState = {
+  isActive: boolean;
+  expiresAt: Date | null;
+  usageLimit: number | null;
+  usedCount: number;
+};
+
+export function isDiscountUsableForPromo(
+  discount: PromoDiscountState,
+  now: Date
+): boolean {
+  if (!discount.isActive) return false;
+  if (discount.expiresAt && discount.expiresAt.getTime() < now.getTime()) {
+    return false;
+  }
+  if (discount.usageLimit !== null && discount.usedCount >= discount.usageLimit) {
+    return false;
+  }
+  return true;
+}
+
+export function isPromoBannerVisible(input: {
+  settings: PromoBannerSettings;
+  discount: PromoDiscountState | null;
+  now: Date;
+}): boolean {
+  const { settings, discount, now } = input;
+  if (!settings.enabled) return false;
+  if (!settings.text.trim() || !settings.code.trim()) return false;
+
+  const endsAt = parsePromoEndsAt(settings.endsAt);
+  if (settings.endsAt && !endsAt) return false;
+  if (endsAt && endsAt.getTime() < now.getTime()) return false;
+
+  if (!discount) return false;
+  return isDiscountUsableForPromo(discount, now);
+}
+
+export type ActivePromoBanner = {
+  text: string;
+  code: string;
+};
+
+export async function getActivePromoBanner(
+  now: Date
+): Promise<ActivePromoBanner | null> {
+  const settings = await getPromoBannerSettings();
+  if (!settings.enabled || !settings.text || !settings.code) {
+    return null;
+  }
+
+  const endsAt = parsePromoEndsAt(settings.endsAt);
+  if (settings.endsAt && !endsAt) return null;
+  if (endsAt && endsAt.getTime() < now.getTime()) return null;
+
+  const discount = await prisma.discount.findUnique({
+    where: { code: settings.code },
+    select: {
+      isActive: true,
+      expiresAt: true,
+      usageLimit: true,
+      usedCount: true,
+    },
+  });
+
+  if (!discount || !isDiscountUsableForPromo(discount, now)) {
+    return null;
+  }
+
+  return { text: settings.text, code: settings.code };
 }

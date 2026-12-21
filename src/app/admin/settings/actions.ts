@@ -5,12 +5,20 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/server/auth/session";
 import { prisma } from "@/server/db";
-import { settingAmountSchema } from "@/server/pricing";
+import {
+  PROMO_BANNER_SETTING_KEYS,
+  promoBannerSettingsSchema,
+  settingAmountSchema,
+} from "@/server/pricing";
 
 export type SettingsField =
   | "giftFee"
   | "shippingCost"
-  | "freeShippingThreshold";
+  | "freeShippingThreshold"
+  | "promoBannerEnabled"
+  | "promoBannerText"
+  | "promoBannerCode"
+  | "promoBannerEndsAt";
 
 export type SettingsValues = Record<SettingsField, string>;
 
@@ -21,17 +29,16 @@ export type SettingsFormState = {
   values: SettingsValues;
 };
 
-const settingsSchema = z.object({
+const INVALID_REQUEST = "درخواست نامعتبر است.";
+
+const shippingSettingsSchema = z.object({
   giftFee: settingAmountSchema,
   shippingCost: settingAmountSchema,
   freeShippingThreshold: settingAmountSchema,
 });
 
-const INVALID_REQUEST = "لطفاً مبالغ را بررسی کنید.";
-
 function readField(formData: FormData, key: SettingsField): string {
   const value = formData.get(key);
-
   return typeof value === "string" ? value : "";
 }
 
@@ -40,6 +47,10 @@ function readValues(formData: FormData): SettingsValues {
     giftFee: readField(formData, "giftFee"),
     shippingCost: readField(formData, "shippingCost"),
     freeShippingThreshold: readField(formData, "freeShippingThreshold"),
+    promoBannerEnabled: readField(formData, "promoBannerEnabled"),
+    promoBannerText: readField(formData, "promoBannerText"),
+    promoBannerCode: readField(formData, "promoBannerCode"),
+    promoBannerEndsAt: readField(formData, "promoBannerEndsAt"),
   };
 }
 
@@ -50,11 +61,14 @@ function toFieldErrors(
 
   for (const issue of error.issues) {
     const field = issue.path[0];
-
     if (
       (field === "giftFee" ||
         field === "shippingCost" ||
-        field === "freeShippingThreshold") &&
+        field === "freeShippingThreshold" ||
+        field === "promoBannerEnabled" ||
+        field === "promoBannerText" ||
+        field === "promoBannerCode" ||
+        field === "promoBannerEndsAt") &&
       !fieldErrors[field]
     ) {
       fieldErrors[field] = issue.message;
@@ -71,20 +85,73 @@ export async function updateSettingsAction(
   await requireAdmin();
 
   const values = readValues(formData);
-  const parsed = settingsSchema.safeParse(values);
+  const parsedShipping = shippingSettingsSchema.safeParse(values);
+  const parsedPromo = promoBannerSettingsSchema.safeParse({
+    promoBannerEnabled: values.promoBannerEnabled,
+    promoBannerText: values.promoBannerText,
+    promoBannerCode: values.promoBannerCode,
+    promoBannerEndsAt: values.promoBannerEndsAt,
+  });
 
-  if (!parsed.success) {
+  if (!parsedShipping.success || !parsedPromo.success) {
+    const fieldErrors: Partial<Record<SettingsField, string>> = {};
+    if (!parsedShipping.success) Object.assign(fieldErrors, toFieldErrors(parsedShipping.error));
+    if (!parsedPromo.success) Object.assign(fieldErrors, toFieldErrors(parsedPromo.error));
     return {
       status: "error",
       message: INVALID_REQUEST,
-      fieldErrors: toFieldErrors(parsed.error),
+      fieldErrors,
       values,
     };
   }
 
-  for (const [key, amount] of Object.entries(parsed.data)) {
-    const value = String(amount);
+  const parsed = {
+    data: {
+      ...parsedShipping.data,
+      ...parsedPromo.data,
+    },
+  };
 
+  if (parsed.data.promoBannerEnabled && parsed.data.promoBannerCode) {
+    const discount = await prisma.discount.findUnique({
+      where: { code: parsed.data.promoBannerCode },
+      select: { isActive: true },
+    });
+
+    if (!discount) {
+      return {
+        status: "error",
+        message: INVALID_REQUEST,
+        fieldErrors: {
+          promoBannerCode: "کد تخفیف انتخاب‌شده پیدا نشد.",
+        },
+        values,
+      };
+    }
+
+    if (!discount.isActive) {
+      return {
+        status: "error",
+        message: INVALID_REQUEST,
+        fieldErrors: {
+          promoBannerCode: "کد تخفیف انتخاب‌شده فعال نیست.",
+        },
+        values,
+      };
+    }
+  }
+
+  const entries: Array<[string, string]> = [
+    ["giftFee", String(parsed.data.giftFee)],
+    ["shippingCost", String(parsed.data.shippingCost)],
+    ["freeShippingThreshold", String(parsed.data.freeShippingThreshold)],
+    ["promoBannerEnabled", parsed.data.promoBannerEnabled ? "true" : "false"],
+    ["promoBannerText", parsed.data.promoBannerText],
+    ["promoBannerCode", parsed.data.promoBannerCode],
+    ["promoBannerEndsAt", parsed.data.promoBannerEndsAt],
+  ];
+
+  for (const [key, value] of entries) {
     await prisma.setting.upsert({
       where: { key },
       update: { value },
@@ -92,11 +159,15 @@ export async function updateSettingsAction(
     });
   }
 
+  // Keep revalidation aligned with settings that affect storefront surfaces.
+  void PROMO_BANNER_SETTING_KEYS;
   revalidatePath("/admin/settings");
   revalidatePath("/cart");
   revalidatePath("/checkout");
   revalidatePath("/faq");
   revalidatePath("/shipping-returns");
+  revalidatePath("/", "layout");
+  revalidatePath("/");
 
   redirect("/admin/settings?status=updated");
 }

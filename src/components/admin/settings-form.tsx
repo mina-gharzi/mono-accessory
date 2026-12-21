@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 import {
   updateSettingsAction,
   type SettingsFormState,
@@ -9,18 +9,30 @@ import {
 } from "@/app/admin/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { FormField } from "./form-field";
 import { InlineMessage } from "./inline-message";
 import { SubmitButton } from "./submit-button";
 
 type SettingsFormProps = {
   values: SettingsValues;
+  discountCodes: string[];
 };
 
-export function SettingsForm({ values }: SettingsFormProps) {
+export function SettingsForm({ values, discountCodes }: SettingsFormProps) {
   const giftFeeId = useId();
   const shippingCostId = useId();
   const freeShippingThresholdId = useId();
+  const promoEnabledId = useId();
+  const promoTextId = useId();
+  const promoCodeId = useId();
+  const promoEndsAtId = useId();
 
   const initialState: SettingsFormState = {
     status: "idle",
@@ -32,6 +44,15 @@ export function SettingsForm({ values }: SettingsFormProps) {
     updateSettingsAction,
     initialState
   );
+  const [promoEnabled, setPromoEnabled] = useState(
+    state.values.promoBannerEnabled === "true"
+  );
+  const [promoCode, setPromoCode] = useState(state.values.promoBannerCode);
+
+  const codeOptions =
+    promoCode && !discountCodes.includes(promoCode)
+      ? [promoCode, ...discountCodes]
+      : discountCodes;
 
   return (
     <form
@@ -43,9 +64,9 @@ export function SettingsForm({ values }: SettingsFormProps) {
 
       <FormField
         id={giftFeeId}
-        label="هزینه بستهندی هدیه (تومان)"
+        label="هزینه بسته‌بندی هدیه (تومان)"
         error={state.fieldErrors.giftFee}
-        hint="برای سفارش‌هایی که بستهندی هدیه دارند به مبلغ کل اضافه می‌شود. عدد ۰ به معنای رایگان است."
+        hint="این هزینه وقتی سفارش هدیه باشد به مبلغ کل اضافه می‌شود. صفر یعنی رایگان."
       >
         {(props) => (
           <Input
@@ -66,7 +87,7 @@ export function SettingsForm({ values }: SettingsFormProps) {
         id={shippingCostId}
         label="هزینه ارسال (تومان)"
         error={state.fieldErrors.shippingCost}
-        hint="مبلغ ارسال برای سفارش‌هایی که به آستانه ارسال رایگان نرسیده‌اند."
+        hint="مبلغ ارسال برای سفارش‌هایی که زیر آستانه ارسال رایگان هستند."
       >
         {(props) => (
           <Input
@@ -87,7 +108,7 @@ export function SettingsForm({ values }: SettingsFormProps) {
         id={freeShippingThresholdId}
         label="آستانه ارسال رایگان (تومان)"
         error={state.fieldErrors.freeShippingThreshold}
-        hint="مساوی یا بالاتر از این مبلغ، هزینه ارسال صفر می‌شود. هزینه بستهندی هدیه در این آستانه حساب نمی‌شود."
+        hint="مجموع یک سبد از این مبلغ بالاتر هزینه ارسال صفر می‌شود. هزینه بسته‌بندی هدیه در این آستانه حساب نمی‌شود."
       >
         {(props) => (
           <Input
@@ -104,10 +125,104 @@ export function SettingsForm({ values }: SettingsFormProps) {
         )}
       </FormField>
 
+      <div className="flex flex-col gap-5 border-t border-border pt-5">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-heading text-base font-bold text-dark">بنر کد تخفیف</h2>
+          <p className="text-xs leading-6 text-muted-foreground">
+            پیام کوتاه تبلیغاتی بالای سایت و در صفحه اصلی. فقط وقتی نمایش داده می‌شود که کد تخفیف معتبر و فعال باشد.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <input
+              id={promoEnabledId}
+              name="promoBannerEnabled"
+              type="checkbox"
+              value="true"
+              checked={promoEnabled}
+              onChange={(event) => setPromoEnabled(event.target.checked)}
+              className="size-4 rounded border-input accent-primary"
+            />
+            <label htmlFor={promoEnabledId} className="text-sm font-medium text-dark">
+              نمایش بنر فعال باشد
+            </label>
+          </div>
+          {state.fieldErrors.promoBannerEnabled ? (
+            <p className="text-xs leading-5 text-destructive">
+              {state.fieldErrors.promoBannerEnabled}
+            </p>
+          ) : null}
+        </div>
+
+        <FormField
+          id={promoTextId}
+          label="متن بنر"
+          error={state.fieldErrors.promoBannerText}
+          hint="حداکثر ۸۰ نویسه. متن کوتاه و واضح بنویسید."
+        >
+          {(props) => (
+            <Input
+              {...props}
+              name="promoBannerText"
+              maxLength={80}
+              defaultValue={state.values.promoBannerText}
+              placeholder="مثلا: تخفیف ویژه این هفته"
+            />
+          )}
+        </FormField>
+
+        <FormField
+          id={promoCodeId}
+          label="کد تخفیف"
+          error={state.fieldErrors.promoBannerCode}
+          hint="یکی از کدهای تخفیف موجود را انتخاب کنید."
+        >
+          {(props) => (
+            <>
+              <Select value={promoCode || "__none__"} onValueChange={(v) => setPromoCode(v === "__none__" ? "" : v)}>
+                <SelectTrigger
+                  {...props}
+                  className="h-11 w-full rounded-md border-input bg-card"
+                >
+                  <SelectValue placeholder="انتخاب کد تخفیف" />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  <SelectItem value="__none__">بدون کد</SelectItem>
+                  {codeOptions.map((code) => (
+                    <SelectItem key={code} value={code}>
+                      <span dir="ltr">{code}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <input type="hidden" name="promoBannerCode" value={promoCode} />
+            </>
+          )}
+        </FormField>
+
+        <FormField
+          id={promoEndsAtId}
+          label="تاریخ پایان نمایش (اختیاری)"
+          error={state.fieldErrors.promoBannerEndsAt}
+          hint="اگر خالی باشد، تا زمانی که بنر فعال و کد معتبر است نمایش داده می‌شود."
+        >
+          {(props) => (
+            <Input
+              {...props}
+              name="promoBannerEndsAt"
+              type="date"
+              dir="ltr"
+              defaultValue={state.values.promoBannerEndsAt}
+            />
+          )}
+        </FormField>
+      </div>
+
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-5">
         <SubmitButton>ذخیره تنظیمات</SubmitButton>
         <Button asChild variant="outline">
-          <Link href="/admin/settings">لغو</Link>
+          <Link href="/admin/settings">انصراف</Link>
         </Button>
       </div>
     </form>

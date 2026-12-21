@@ -6,6 +6,9 @@ import { ArrowLeft, BadgeCheck, RotateCcw, Truck } from "lucide-react";
 import { Container } from "@/components/container";
 import { EmptyState } from "@/components/empty-state";
 import { Hero } from "@/components/home/hero";
+import { PromoCodeButton } from "@/components/layout/promo-code-button";
+import { connection } from "next/server";
+import { getActivePromoBanner } from "@/server/pricing";
 import { Reveal } from "@/components/motion/reveal";
 import { ProductCard, type ProductCardProduct } from "@/components/product-card";
 import { SectionHeading } from "@/components/section-heading";
@@ -354,10 +357,45 @@ function BrandValues() {
   );
 }
 
+function HomePromoStripFallback() {
+  return (
+    <Container className="pt-4 sm:pt-5" aria-hidden="true">
+      <div className="h-14 rounded-2xl border border-primary/10 bg-secondary/30" />
+    </Container>
+  );
+}
+
+async function HomePromoStrip() {
+  await connection();
+  const promo = await getActivePromoBanner(new Date());
+  if (!promo) return null;
+
+  return (
+    <Container className="pt-4 sm:pt-5">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-[rgb(246_233_225/0.7)] px-4 py-3 sm:px-5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+          <p className="text-sm leading-6 text-dark">{promo.text}</p>
+          <PromoCodeButton code={promo.code} tone="dark" />
+        </div>
+        <Link
+          href="/shop"
+          className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+        >
+          رفتن به فروشگاه
+          <ArrowLeft className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </Container>
+  );
+}
+
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
       <Hero />
+      <Suspense fallback={<HomePromoStripFallback />}>
+        <HomePromoStrip />
+      </Suspense>
 
       <Section
         title="مجموعه‌ها"

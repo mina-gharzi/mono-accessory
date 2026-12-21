@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  useEffect,
   useId,
+  useRef,
   useState,
   useTransition,
   type KeyboardEvent,
@@ -50,6 +52,7 @@ export function CheckoutSummary({
   const errorId = useId();
   const giftCheckboxId = useId();
   const giftMessageId = useId();
+  const didAutoApplyRef = useRef(false);
 
   const subtotal = applied?.subtotal ?? baseSubtotal;
   const discountAmount = applied?.discountAmount ?? 0;
@@ -59,8 +62,16 @@ export function CheckoutSummary({
   const amountToFreeShipping =
     applied?.amountToFreeShipping ?? baseAmountToFreeShipping;
 
-  function handleApply() {
-    const value = code.trim();
+  function clearSavedPromoCode() {
+    try {
+      window.localStorage.removeItem("mono.promoCode");
+    } catch {
+      // Ignore storage failures.
+    }
+  }
+
+  function applyCode(rawCode: string) {
+    const value = rawCode.trim();
 
     if (!value) {
       setApplied(null);
@@ -72,6 +83,7 @@ export function CheckoutSummary({
     formData.set("code", value);
 
     startTransition(async () => {
+      setCode(value);
       const result = await applyDiscountAction(formData);
 
       if (result.ok) {
@@ -81,9 +93,42 @@ export function CheckoutSummary({
       } else {
         setApplied(null);
         setError(result.message);
+        try {
+          const saved = window.localStorage.getItem("mono.promoCode");
+          if (saved && saved.trim().toUpperCase() === value.toUpperCase()) {
+            clearSavedPromoCode();
+          }
+        } catch {
+          // Ignore storage failures.
+        }
       }
     });
   }
+
+  function handleApply() {
+    applyCode(code);
+  }
+
+  useEffect(() => {
+    if (didAutoApplyRef.current) return;
+    if (applied || code.trim()) return;
+
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("mono.promoCode");
+    } catch {
+      return;
+    }
+
+    const value = saved?.trim();
+    if (!value) return;
+
+    didAutoApplyRef.current = true;
+    const timer = window.setTimeout(() => {
+      applyCode(value);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The summary lives inside the shipping form, so Enter must apply the code
   // instead of implicitly submitting the order.
