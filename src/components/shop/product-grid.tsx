@@ -31,9 +31,10 @@ export function ProductGridSkeleton({
 
 function CategoryTileSkeleton() {
   return (
-    <div className="flex w-19 shrink-0 flex-col items-center gap-2.5 sm:w-25">
-      <div className="arch-frame aspect-3/4 w-full animate-pulse bg-muted motion-reduce:animate-none" />
+    <div className="flex w-[4.5rem] shrink-0 flex-col items-center gap-2 sm:w-24">
+      <div className="arch-frame aspect-[3/4] w-full animate-pulse bg-muted motion-reduce:animate-none" />
       <div className="h-3 w-10 animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
+      <div className="h-2.5 w-6 animate-pulse rounded-sm bg-muted/70 motion-reduce:animate-none" />
     </div>
   );
 }
@@ -42,23 +43,23 @@ export function ShopResultsSkeleton() {
   return (
     <div className="flex flex-col gap-8" aria-hidden="true">
       <div className="-mx-4 sm:mx-0">
-        <div className="flex gap-4 overflow-hidden px-4 sm:gap-6 sm:px-0">
-          {Array.from({ length: 6 }, (_, index) => (
+        <div className="flex gap-3 overflow-hidden px-4 sm:justify-center sm:gap-5 sm:px-0">
+          {Array.from({ length: 7 }, (_, index) => (
             <CategoryTileSkeleton key={index} />
           ))}
         </div>
       </div>
 
-      <div className="h-12 animate-pulse bg-muted/70 motion-reduce:animate-none" />
-
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="hidden h-112 w-64 shrink-0 border border-primary/10 bg-muted/30 motion-reduce:animate-none lg:block" />
-        <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <div className="border-b border-primary/12 py-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="h-7 w-28 animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
-              <div className="h-10 w-36 animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="hidden h-[28rem] rounded-md border border-primary/15 bg-muted/20 motion-reduce:animate-none lg:block" />
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="border-b border-primary/15 py-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="h-11 min-w-0 flex-1 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
+              <div className="h-11 w-[9.5rem] shrink-0 animate-pulse rounded-md bg-muted motion-reduce:animate-none sm:w-44" />
+              <div className="h-11 w-20 shrink-0 animate-pulse rounded-md bg-muted motion-reduce:animate-none lg:hidden" />
             </div>
+            <div className="mt-2 h-3 w-20 animate-pulse rounded-sm bg-muted/70 motion-reduce:animate-none" />
           </div>
           <ProductGridSkeleton />
         </div>

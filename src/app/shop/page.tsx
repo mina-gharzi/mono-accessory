@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, LayoutGrid, Search } from "lucide-react";
 import { Container } from "@/components/container";
 import { EmptyState } from "@/components/empty-state";
 import { Reveal } from "@/components/motion/reveal";
@@ -52,13 +52,13 @@ const PATHNAME = "/shop";
 export default function ShopPage({ searchParams }: PageProps<"/shop">) {
   return (
     <div className="flex flex-1 flex-col">
-      <Container className="flex flex-col gap-8 py-10 sm:py-14">
-        <header className="flex flex-col gap-4 sm:gap-5">
+      <Container className="flex flex-col py-8 sm:py-12">
+        <header className="flex flex-col gap-3 pb-8">
           <p className="text-[11px] font-medium tracking-[0.38em] text-primary/80">
             MONO SHOP
           </p>
-          <div className="flex flex-col gap-3">
-            <h1 className="max-w-3xl font-heading text-4xl font-extrabold leading-[1.15] tracking-[-0.02em] text-dark sm:text-5xl lg:text-6xl">
+          <div className="flex flex-col gap-2">
+            <h1 className="max-w-3xl font-heading text-[clamp(2.25rem,5vw,3.5rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-dark">
               قطعه‌هایی برای همراهیِ هر روز
             </h1>
             <p className="max-w-xl text-sm leading-7 text-muted-foreground sm:text-[15px]">
@@ -99,10 +99,8 @@ async function ShopResults({
     <div className="flex flex-col gap-8">
       <CategoryTiles pathname={PATHNAME} query={query} categories={categories} />
 
-      <SearchForm query={query} />
-
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <aside className="hidden lg:block lg:w-64 lg:shrink-0">
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <aside className="hidden lg:sticky lg:top-[4.5rem] lg:block">
           <DesktopFilters
             pathname={PATHNAME}
             query={query}
@@ -111,36 +109,25 @@ async function ShopResults({
           />
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <div className="sticky top-[4.5rem] z-30 -mx-4 border-b border-primary/12 bg-background/92 px-4 py-3 backdrop-blur-md sm:mx-0 sm:px-0">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <p
-                  aria-live="polite"
-                  className="font-heading text-lg font-bold tracking-[-0.01em] text-dark sm:text-xl"
-                >
-                  {result.total > 0
-                    ? `${formatNumber(result.total)} محصول`
-                    : "محصولی پیدا نشد"}
-                </p>
-                {query.q ? (
-                  <p className="text-xs text-muted-foreground">
-                    نتیجه برای «{query.q}»
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <MobileFilters
-                  pathname={PATHNAME}
-                  query={query}
-                  colors={colors}
-                  priceRange={priceRange}
-                  activeCount={activeFilterCount}
-                />
-                <SortSelect pathname={PATHNAME} query={query} />
-              </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="sticky top-[4.5rem] z-30 -mx-4 border-b border-primary/15 bg-background/95 px-4 py-3 backdrop-blur-md sm:mx-0 sm:px-0">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <SearchForm query={query} />
+              <SortSelect pathname={PATHNAME} query={query} />
+              <MobileFilters
+                pathname={PATHNAME}
+                query={query}
+                colors={colors}
+                priceRange={priceRange}
+                activeCount={activeFilterCount}
+              />
             </div>
+            <p aria-live="polite" className="mt-2 text-xs leading-5 text-muted-foreground">
+              {result.total > 0
+                ? `${formatNumber(result.total)} محصول`
+                : "محصولی پیدا نشد"}
+              {query.q ? <span className="text-muted-foreground/80">{` برای «${query.q}»`}</span> : null}
+            </p>
           </div>
 
           <ActiveFilters
@@ -159,7 +146,7 @@ async function ShopResults({
             </Reveal>
           ) : (
             <EmptyState
-              className="border-primary/12 bg-transparent py-16"
+              className="border-primary/15 bg-transparent py-16"
               title="چیزی با این انتخاب پیدا نشد"
               description="ترکیب فیلترها نتیجه‌ای ندارد. می‌توانید فیلترها را پاک کنید یا دستهٔ دیگری را امتحان کنید."
               action={
@@ -207,11 +194,12 @@ function CategoryTiles({
 }) {
   return (
     <nav aria-label="دسته‌بندی‌ها" className="-mx-4 sm:mx-0">
-      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:gap-6 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:gap-5 sm:[justify-content:safe_center] sm:px-0 [&::-webkit-scrollbar]:hidden">
         <CategoryTile
           href={buildShopHref(pathname, query, { category: null })}
           label="همه"
           active={!query.category}
+          icon="all"
         />
         {categories.map((category) => (
           <CategoryTile
@@ -219,6 +207,7 @@ function CategoryTiles({
             href={buildShopHref(pathname, query, { category: category.slug })}
             label={category.name}
             image={category.image}
+            count={category.count}
             active={query.category === category.slug}
           />
         ))}
@@ -231,12 +220,16 @@ function CategoryTile({
   href,
   label,
   image,
+  count,
   active,
+  icon,
 }: {
   href: string;
   label: string;
   image?: string | null;
+  count?: number;
   active: boolean;
+  icon?: "all";
 }) {
   const initial = label.trim().slice(0, 1);
 
@@ -244,14 +237,14 @@ function CategoryTile({
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
-      className="group flex w-[4.75rem] shrink-0 snap-start flex-col items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:w-[6.25rem]"
+      className="group flex w-[4.5rem] shrink-0 snap-start flex-col items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:w-24"
     >
       <div
         className={cn(
-          "arch-frame relative aspect-[3/4] w-full bg-secondary/50 transition-[box-shadow,border-color] duration-300 motion-reduce:transition-none",
+          "arch-frame relative aspect-[3/4] w-full bg-secondary/40 transition-[box-shadow,border-color] duration-300 motion-reduce:transition-none",
           active
             ? "border-primary/35 ring-1 ring-primary ring-offset-4 ring-offset-background"
-            : "group-hover:border-primary/28",
+            : "border-primary/15 group-hover:border-primary/30",
         )}
       >
         {image ? (
@@ -259,7 +252,7 @@ function CategoryTile({
             src={image}
             alt=""
             fill
-            sizes="(min-width: 640px) 100px, 76px"
+            sizes="(min-width: 640px) 96px, 72px"
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
@@ -267,19 +260,30 @@ function CategoryTile({
             aria-hidden="true"
             className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(180deg,rgb(246_233_225)_0%,rgb(255_249_242)_100%)]"
           >
-            <span className="font-heading text-2xl font-bold text-primary/35 sm:text-3xl">
-              {initial}
-            </span>
+            {icon === "all" ? (
+              <LayoutGrid className="size-5 text-primary/55 sm:size-6" strokeWidth={1.5} />
+            ) : (
+              <span className="font-heading text-xl font-semibold text-primary/60 sm:text-2xl">
+                {initial}
+              </span>
+            )}
           </div>
         )}
       </div>
-      <span
-        className={cn(
-          "max-w-full truncate text-[11px] tracking-[0.01em] transition-colors sm:text-xs",
-          active ? "font-semibold text-primary" : "text-muted-foreground group-hover:text-foreground",
-        )}
-      >
-        {label}
+      <span className="flex w-full flex-col items-center gap-0.5">
+        <span
+          className={cn(
+            "block w-full truncate text-center text-[11px] leading-5 tracking-[0.01em] transition-colors sm:text-xs",
+            active ? "font-semibold text-primary" : "text-muted-foreground group-hover:text-foreground",
+          )}
+        >
+          {label}
+        </span>
+        {typeof count === "number" ? (
+          <span className="text-[10px] leading-4 text-muted-foreground/70">
+            {formatNumber(count)}
+          </span>
+        ) : null}
       </span>
     </Link>
   );
@@ -398,7 +402,7 @@ function SearchForm({ query }: { query: ShopQuery }) {
       action={PATHNAME}
       method="get"
       role="search"
-      className="relative"
+      className="relative min-w-0 flex-1"
     >
       <Search
         className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -432,12 +436,13 @@ function SearchForm({ query }: { query: ShopQuery }) {
         defaultValue={query.q ?? ""}
         placeholder="جستجو در محصولات..."
         aria-label="جستجو در محصولات"
-        className="h-12 pe-24 ps-9"
+        className="h-11 rounded-md border-primary/15 bg-background pe-20 ps-9 text-sm shadow-none"
       />
       <Button
         type="submit"
         size="sm"
-        className="absolute end-1.5 top-1/2 -translate-y-1/2"
+        variant="ghost"
+        className="absolute end-1 top-1/2 h-9 -translate-y-1/2 rounded-sm px-3 text-xs text-primary hover:bg-primary/5 hover:text-primary"
       >
         جستجو
       </Button>

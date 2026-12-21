@@ -263,8 +263,8 @@ export function DesktopFilters({
   const activeCount = countActiveFilters(query);
 
   return (
-    <div className="border border-primary/12 bg-card/30 p-5">
-      <div className="mb-5 flex items-center justify-between gap-2">
+    <div className="rounded-md border border-primary/15 bg-background p-5">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <h2 className="font-heading text-base font-bold text-dark">فیلترها</h2>
         {activeCount > 0 ? (
           <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-primary">
@@ -283,7 +283,7 @@ export function DesktopFilters({
       <Button
         type="submit"
         form="desktop-filters"
-        className="mt-6 w-full"
+        className="mt-6 h-11 w-full rounded-md"
       >
         اعمال فیلترها
       </Button>
@@ -301,9 +301,13 @@ export function MobileFilters({
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline" className="lg:hidden">
+        <Button
+          variant="outline"
+          className="h-11 shrink-0 gap-2 rounded-md border-primary/15 bg-background px-2.5 text-sm shadow-none sm:px-3 lg:hidden"
+          aria-label="فیلترها"
+        >
           <SlidersHorizontal className="size-4" aria-hidden="true" />
-          فیلترها
+          <span className="hidden sm:inline">فیلترها</span>
           {activeCount > 0 ? (
             <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
               {formatNumber(activeCount)}
@@ -327,7 +331,7 @@ export function MobileFilters({
         </div>
         <SheetFooter className="border-t border-border">
           <SheetClose asChild>
-            <Button type="submit" form="mobile-filters" className="w-full">
+            <Button type="submit" form="mobile-filters" className="h-11 w-full rounded-md">
               اعمال فیلترها
             </Button>
           </SheetClose>
