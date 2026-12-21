@@ -31,8 +31,8 @@ export function ProductGridSkeleton({
 
 function CategoryTileSkeleton() {
   return (
-    <div className="flex w-[4.75rem] shrink-0 flex-col items-center gap-2.5 sm:w-[6.25rem]">
-      <div className="arch-frame aspect-[3/4] w-full animate-pulse bg-muted motion-reduce:animate-none" />
+    <div className="flex w-19 shrink-0 flex-col items-center gap-2.5 sm:w-25">
+      <div className="arch-frame aspect-3/4 w-full animate-pulse bg-muted motion-reduce:animate-none" />
       <div className="h-3 w-10 animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
     </div>
   );
@@ -52,7 +52,7 @@ export function ShopResultsSkeleton() {
       <div className="h-12 animate-pulse bg-muted/70 motion-reduce:animate-none" />
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="hidden h-[28rem] w-64 shrink-0 border border-primary/10 bg-muted/30 motion-reduce:animate-none lg:block" />
+        <div className="hidden h-112 w-64 shrink-0 border border-primary/10 bg-muted/30 motion-reduce:animate-none lg:block" />
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <div className="border-b border-primary/12 py-3">
             <div className="flex items-center justify-between gap-3">
