@@ -3,13 +3,13 @@ import { ProductCardSkeleton } from "@/components/skeletons";
 import { SHOP_PAGE_SIZE } from "@/lib/shop-params";
 
 const gridClassName =
-  "grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4";
+  "grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4";
 
 export function ProductGrid({ products }: { products: ProductCardProduct[] }) {
   return (
     <div className={gridClassName}>
-      {products.map((product) => (
-        <ProductCard key={product.slug} product={product} />
+      {products.map((product, index) => (
+        <ProductCard key={product.slug} product={product} index={index} />
       ))}
     </div>
   );
@@ -29,24 +29,37 @@ export function ProductGridSkeleton({
   );
 }
 
+function CategoryTileSkeleton() {
+  return (
+    <div className="flex w-[4.75rem] shrink-0 flex-col items-center gap-2.5 sm:w-[6.25rem]">
+      <div className="arch-frame aspect-[3/4] w-full animate-pulse bg-muted motion-reduce:animate-none" />
+      <div className="h-3 w-10 animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
+    </div>
+  );
+}
+
 export function ShopResultsSkeleton() {
   return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <div className="h-12 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
-
-      <div className="flex gap-2">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div
-            key={index}
-            className="h-8 w-20 animate-pulse rounded-full bg-muted motion-reduce:animate-none"
-          />
-        ))}
+    <div className="flex flex-col gap-8" aria-hidden="true">
+      <div className="-mx-4 sm:mx-0">
+        <div className="flex gap-4 overflow-hidden px-4 sm:gap-6 sm:px-0">
+          {Array.from({ length: 6 }, (_, index) => (
+            <CategoryTileSkeleton key={index} />
+          ))}
+        </div>
       </div>
 
+      <div className="h-12 animate-pulse bg-muted/70 motion-reduce:animate-none" />
+
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="hidden h-80 w-64 animate-pulse rounded-lg bg-muted motion-reduce:animate-none lg:block" />
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <div className="h-8 w-40 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+        <div className="hidden h-[28rem] w-64 shrink-0 border border-primary/10 bg-muted/30 motion-reduce:animate-none lg:block" />
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          <div className="border-b border-primary/12 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="h-7 w-28 animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
+              <div className="h-10 w-36 animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
+            </div>
+          </div>
           <ProductGridSkeleton />
         </div>
       </div>

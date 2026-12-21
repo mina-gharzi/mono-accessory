@@ -13,18 +13,25 @@ export type ProductCardProduct = {
   image: { url: string; alt: string } | null;
   secondImage: { url: string; alt: string } | null;
   inStock: boolean;
+  isNew: boolean;
 };
 
 const percentFormatter = new Intl.NumberFormat("fa-IR", {
   maximumFractionDigits: 0,
 });
 
+const indexFormatter = new Intl.NumberFormat("fa-IR", {
+  minimumIntegerDigits: 2,
+  useGrouping: false,
+});
+
 type ProductCardProps = {
   product: ProductCardProduct;
+  index?: number;
   className?: string;
 };
 
-export function ProductCard({ product, className }: ProductCardProps) {
+export function ProductCard({ product, index, className }: ProductCardProps) {
   const discount =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round((1 - product.price / product.compareAtPrice) * 100)
@@ -33,18 +40,17 @@ export function ProductCard({ product, className }: ProductCardProps) {
   return (
     <article
       className={cn(
-        "group product-card relative flex flex-col gap-3 rounded-2xl border border-border/70 bg-card p-2 transition-all duration-300 motion-reduce:transition-none",
-        "hover:border-primary/40 hover:shadow-lg hover:shadow-dark/5 motion-safe:hover:-translate-y-0.5",
-        className
+        "group product-card relative flex flex-col gap-3",
+        className,
       )}
     >
       <Link
         href={`/product/${product.slug}`}
         aria-label={`مشاهدهٔ ${product.name}`}
-        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="absolute inset-0 z-10 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       />
 
-      <div className="relative aspect-4/5 overflow-hidden rounded-xl bg-secondary/60">
+      <div className="arch-frame relative aspect-[4/5] bg-secondary/50">
         <ProductCardImage
           image={product.image}
           secondImage={product.secondImage}
@@ -52,13 +58,17 @@ export function ProductCard({ product, className }: ProductCardProps) {
         />
 
         {discount ? (
-          <span className="absolute inset-s-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+          <span className="absolute start-3 top-3 border border-primary/20 bg-background/92 px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-primary backdrop-blur-sm">
             {percentFormatter.format(discount)}٪
+          </span>
+        ) : product.isNew ? (
+          <span className="absolute start-3 top-3 border border-primary/20 bg-background/92 px-2 py-0.5 text-[10px] font-semibold tracking-[0.18em] text-primary backdrop-blur-sm">
+            جدید
           </span>
         ) : null}
 
         {!product.inStock ? (
-          <span className="absolute inset-x-2 bottom-2 rounded-full bg-background/90 py-1 text-center text-[11px] font-medium text-foreground backdrop-blur-sm">
+          <span className="absolute inset-x-0 bottom-0 border-t border-primary/10 bg-background/92 py-2 text-center text-[11px] font-medium text-foreground backdrop-blur-sm">
             ناموجود
           </span>
         ) : null}
@@ -66,25 +76,36 @@ export function ProductCard({ product, className }: ProductCardProps) {
         <WishlistButton
           productId={product.id}
           productName={product.name}
-          className="absolute inset-e-2 top-2 z-20 size-8 rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="absolute end-2 top-2 z-20 size-8 rounded-full bg-background/90 text-foreground/80 backdrop-blur-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
           iconClassName="size-4"
         />
       </div>
 
-      <div className="flex flex-col gap-1 px-1.5 pb-1.5">
-        <h3 className="line-clamp-1 text-sm font-medium text-foreground">
-          {product.name}
-        </h3>
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="text-sm font-bold text-dark">
-            {formatPrice(product.price)}
-          </span>
-          {product.compareAtPrice ? (
-            <span className="text-xs text-muted-foreground line-through">
-              {formatPrice(product.compareAtPrice)}
+      <div className="flex items-start justify-between gap-3 px-0.5">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 className="line-clamp-1 text-[13px] font-medium leading-6 text-foreground sm:text-sm">
+            {product.name}
+          </h3>
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-sm font-semibold tracking-[-0.01em] text-dark">
+              {formatPrice(product.price)}
             </span>
-          ) : null}
+            {product.compareAtPrice ? (
+              <span className="text-[11px] text-muted-foreground line-through decoration-primary/30">
+                {formatPrice(product.compareAtPrice)}
+              </span>
+            ) : null}
+          </div>
         </div>
+
+        {typeof index === "number" ? (
+          <span
+            aria-hidden="true"
+            className="shrink-0 pt-0.5 text-[11px] font-medium tabular-nums tracking-[0.12em] text-primary/35"
+          >
+            {indexFormatter.format(index + 1)}
+          </span>
+        ) : null}
       </div>
     </article>
   );

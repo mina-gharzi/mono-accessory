@@ -117,6 +117,15 @@
 }
 
 @layer components {
+  .arch-frame {
+    overflow: hidden;
+    border: 1px solid rgb(128 0 32 / 0.14);
+    border-start-start-radius: 999px;
+    border-start-end-radius: 999px;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
   .product-card-image {
     position: absolute;
     inset: 0;

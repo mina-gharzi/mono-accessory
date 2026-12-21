@@ -263,7 +263,7 @@ export function DesktopFilters({
   const activeCount = countActiveFilters(query);
 
   return (
-    <div className="rounded-lg border border-border bg-card p-5">
+    <div className="border border-primary/12 bg-card/30 p-5">
       <div className="mb-5 flex items-center justify-between gap-2">
         <h2 className="font-heading text-base font-bold text-dark">فیلترها</h2>
         {activeCount > 0 ? (

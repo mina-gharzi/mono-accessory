@@ -13,12 +13,15 @@ import { CACHE_TAGS } from "./cache-tags";
 import { prisma } from "./db";
 import { withReadRetry } from "./db-retry";
 
+const NEW_PRODUCT_DAYS = 30;
+
 export const productCardSelect = {
   id: true,
   name: true,
   slug: true,
   price: true,
   compareAtPrice: true,
+  createdAt: true,
   images: {
     orderBy: { sortOrder: "asc" },
     take: 2,
@@ -43,6 +46,8 @@ export function toProductCard(row: ProductCardRow): ProductCardProduct {
     image: row.images[0] ?? null,
     secondImage: row.images[1] ?? null,
     inStock: row._count.variants > 0,
+    isNew:
+      Date.now() - row.createdAt.getTime() < NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000,
   };
 }
 
@@ -257,6 +262,7 @@ export function parseShopQuery(raw: ShopSearchParams): ShopQuery {
 export type ShopCategory = {
   name: string;
   slug: string;
+  image: string | null;
   count: number;
 };
 
@@ -272,6 +278,7 @@ export async function getCategoriesWithCounts(): Promise<ShopCategory[]> {
       select: {
         name: true,
         slug: true,
+        image: true,
         _count: {
           select: { products: { where: { isActive: true } } },
         },
@@ -282,6 +289,7 @@ export async function getCategoriesWithCounts(): Promise<ShopCategory[]> {
   return categories.map((category) => ({
     name: category.name,
     slug: category.slug,
+    image: category.image,
     count: category._count.products,
   }));
 }
