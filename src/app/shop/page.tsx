@@ -3,11 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowLeft, LayoutGrid, Search } from "lucide-react";
+import { ArrowLeft, ChevronLeft, Search } from "lucide-react";
 import { Container } from "@/components/container";
 import { EmptyState } from "@/components/empty-state";
 import { Reveal } from "@/components/motion/reveal";
 import { ProductCard } from "@/components/product-card";
+import { CategoryChips } from "@/components/shop/category-chips";
 import {
   ActiveFilters,
   DesktopFilters,
@@ -26,7 +27,6 @@ import {
   SHOP_PAGE_SIZE,
   type ShopQuery,
 } from "@/lib/shop-params";
-import { cn } from "@/lib/utils";
 import {
   getActiveCollections,
   getAvailableColors,
@@ -35,7 +35,6 @@ import {
   listProducts,
   parseShopQuery,
   type HomeCollection,
-  type ShopCategory,
 } from "@/server/products";
 
 export const metadata: Metadata = {
@@ -52,22 +51,7 @@ const PATHNAME = "/shop";
 export default function ShopPage({ searchParams }: PageProps<"/shop">) {
   return (
     <div className="flex flex-1 flex-col">
-      <Container className="flex flex-col py-8 sm:py-12">
-        <header className="flex flex-col gap-3 pb-8">
-          <p className="text-[11px] font-medium tracking-[0.38em] text-primary/80">
-            MONO SHOP
-          </p>
-          <div className="flex flex-col gap-2">
-            <h1 className="max-w-3xl font-heading text-[clamp(2.25rem,5vw,3.5rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-dark">
-              قطعه‌هایی برای همراهیِ هر روز
-            </h1>
-            <p className="max-w-xl text-sm leading-7 text-muted-foreground sm:text-[15px]">
-              زیورآلات و اکسسوری‌های منتخب مونو؛ آرام، دقیق و ساخته‌شده برای
-              ماندن کنار استایل شما.
-            </p>
-          </div>
-        </header>
-
+      <Container className="flex flex-col py-5 sm:py-8">
         <Suspense fallback={<ShopResultsSkeleton />}>
           <ShopResults searchParams={searchParams} />
         </Suspense>
@@ -96,10 +80,34 @@ async function ShopResults({
   const showEditorial = !hasActiveFilters(query) && result.items.length > 8;
 
   return (
-    <div className="flex flex-col gap-8">
-      <CategoryTiles pathname={PATHNAME} query={query} categories={categories} />
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-col gap-4">
+        <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Link href="/" className="transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm">
+            خانه
+          </Link>
+          <ChevronLeft className="size-3.5" aria-hidden="true" />
+          <span className="text-foreground">فروشگاه</span>
+        </nav>
 
-      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-end justify-between gap-4">
+            <h1 className="font-heading text-[2rem] font-bold leading-tight tracking-[-0.02em] text-dark sm:text-[2.5rem]">
+              فروشگاه
+            </h1>
+            <p aria-live="polite" className="shrink-0 pb-1 text-sm text-muted-foreground">
+              {result.total > 0 ? `${formatNumber(result.total)} محصول` : "محصولی پیدا نشد"}
+            </p>
+          </div>
+          <p className="hidden max-w-xl truncate text-sm text-muted-foreground sm:block">
+            زیورآلات و اکسسوری‌های منتخب مونو؛ آرام، دقیق و ساخته‌شده برای ماندن کنار استایل شما.
+          </p>
+        </div>
+      </header>
+
+      <CategoryChips pathname={PATHNAME} query={query} categories={categories} />
+
+      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-8">
         <aside className="hidden lg:sticky lg:top-[4.5rem] lg:block">
           <DesktopFilters
             pathname={PATHNAME}
@@ -122,12 +130,11 @@ async function ShopResults({
                 activeCount={activeFilterCount}
               />
             </div>
-            <p aria-live="polite" className="mt-2 text-xs leading-5 text-muted-foreground">
-              {result.total > 0
-                ? `${formatNumber(result.total)} محصول`
-                : "محصولی پیدا نشد"}
-              {query.q ? <span className="text-muted-foreground/80">{` برای «${query.q}»`}</span> : null}
-            </p>
+            {query.q ? (
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                <span className="text-muted-foreground/80">{`نتایج برای «${query.q}»`}</span>
+              </p>
+            ) : null}
           </div>
 
           <ActiveFilters
@@ -180,112 +187,6 @@ async function ShopResults({
         </div>
       </div>
     </div>
-  );
-}
-
-function CategoryTiles({
-  pathname,
-  query,
-  categories,
-}: {
-  pathname: string;
-  query: ShopQuery;
-  categories: ShopCategory[];
-}) {
-  return (
-    <nav aria-label="دسته‌بندی‌ها" className="-mx-4 sm:mx-0">
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:gap-5 sm:[justify-content:safe_center] sm:px-0 [&::-webkit-scrollbar]:hidden">
-        <CategoryTile
-          href={buildShopHref(pathname, query, { category: null })}
-          label="همه"
-          active={!query.category}
-          icon="all"
-        />
-        {categories.map((category) => (
-          <CategoryTile
-            key={category.slug}
-            href={buildShopHref(pathname, query, { category: category.slug })}
-            label={category.name}
-            image={category.image}
-            count={category.count}
-            active={query.category === category.slug}
-          />
-        ))}
-      </div>
-    </nav>
-  );
-}
-
-function CategoryTile({
-  href,
-  label,
-  image,
-  count,
-  active,
-  icon,
-}: {
-  href: string;
-  label: string;
-  image?: string | null;
-  count?: number;
-  active: boolean;
-  icon?: "all";
-}) {
-  const initial = label.trim().slice(0, 1);
-
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "true" : undefined}
-      className="group flex w-[4.5rem] shrink-0 snap-start flex-col items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:w-24"
-    >
-      <div
-        className={cn(
-          "arch-frame relative aspect-[3/4] w-full bg-secondary/40 transition-[box-shadow,border-color] duration-300 motion-reduce:transition-none",
-          active
-            ? "border-primary/35 ring-1 ring-primary ring-offset-4 ring-offset-background"
-            : "border-primary/15 group-hover:border-primary/30",
-        )}
-      >
-        {image ? (
-          <Image
-            src={image}
-            alt=""
-            fill
-            sizes="(min-width: 640px) 96px, 72px"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(180deg,rgb(246_233_225)_0%,rgb(255_249_242)_100%)]"
-          >
-            {icon === "all" ? (
-              <LayoutGrid className="size-5 text-primary/55 sm:size-6" strokeWidth={1.5} />
-            ) : (
-              <span className="font-heading text-xl font-semibold text-primary/60 sm:text-2xl">
-                {initial}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-      <span className="flex w-full flex-col items-center gap-0.5">
-        <span
-          className={cn(
-            "block w-full truncate text-center text-[11px] leading-5 tracking-[0.01em] transition-colors sm:text-xs",
-            active ? "font-semibold text-primary" : "text-muted-foreground group-hover:text-foreground",
-          )}
-        >
-          {label}
-        </span>
-        {typeof count === "number" ? (
-          <span className="text-[10px] leading-4 text-muted-foreground/70">
-            {formatNumber(count)}
-          </span>
-        ) : null}
-      </span>
-    </Link>
   );
 }
 

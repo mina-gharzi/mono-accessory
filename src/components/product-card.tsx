@@ -50,23 +50,13 @@ export function ProductCard({ product, index, className }: ProductCardProps) {
         className="absolute inset-0 z-10 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       />
 
-      <div className="relative aspect-4/5">
+      <div className="relative aspect-[4/5]">
         <div className="arch-frame absolute inset-0 bg-secondary/50">
           <ProductCardImage
             image={product.image}
             secondImage={product.secondImage}
             inStock={product.inStock}
           />
-
-          {discount ? (
-            <span className="absolute inset-s-3 top-3 z-10 border border-primary/20 bg-background/92 px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-primary backdrop-blur-sm">
-              {percentFormatter.format(discount)}٪
-            </span>
-          ) : product.isNew ? (
-            <span className="absolute inset-s-3 top-3 z-10 border border-primary/20 bg-background/92 px-2 py-0.5 text-[10px] font-semibold tracking-[0.18em] text-primary backdrop-blur-sm">
-              جدید
-            </span>
-          ) : null}
 
           {!product.inStock ? (
             <span className="absolute inset-x-0 bottom-0 z-10 border-t border-primary/10 bg-background/92 py-2 text-center text-[11px] font-medium text-foreground backdrop-blur-sm">
@@ -75,10 +65,30 @@ export function ProductCard({ product, index, className }: ProductCardProps) {
           ) : null}
         </div>
 
+        {discount || product.isNew ? (
+          <div
+            className={cn(
+              "pointer-events-none absolute start-3 z-20 flex items-center gap-1.5",
+              product.inStock ? "bottom-3" : "bottom-14",
+            )}
+          >
+            {discount ? (
+              <span className="rounded-full bg-dark px-2.5 py-1 text-xs font-semibold text-[#FFF9F2] shadow-sm">
+                {percentFormatter.format(discount)}٪
+              </span>
+            ) : null}
+            {product.isNew ? (
+              <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-sm">
+                جدید
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
         <WishlistButton
           productId={product.id}
           productName={product.name}
-          className="absolute inset-e-3 top-10 z-20 size-10 rounded-full border border-primary/10 bg-background/94 text-foreground/80 shadow-sm backdrop-blur-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:top-12"
+          className="absolute end-3 top-10 z-20 size-10 rounded-full border border-primary/10 bg-background/94 text-foreground/80 shadow-sm backdrop-blur-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:top-12"
           iconClassName="size-[18px]"
         />
       </div>
