@@ -23,9 +23,10 @@ import { SubmitButton } from "./submit-button";
 type SettingsFormProps = {
   values: SettingsValues;
   discountCodes: string[];
+  promoWarning?: string | null;
 };
 
-export function SettingsForm({ values, discountCodes }: SettingsFormProps) {
+export function SettingsForm({ values, discountCodes, promoWarning = null }: SettingsFormProps) {
   const giftFeeId = useId();
   const shippingCostId = useId();
   const freeShippingThresholdId = useId();
@@ -131,6 +132,11 @@ export function SettingsForm({ values, discountCodes }: SettingsFormProps) {
           <p className="text-xs leading-6 text-muted-foreground">
             پیام کوتاه تبلیغاتی بالای سایت و در صفحه اصلی. فقط وقتی نمایش داده می‌شود که کد تخفیف معتبر و فعال باشد.
           </p>
+          {promoWarning ? (
+            <p className="rounded-md border border-amber-500/30 bg-amber-50 px-3 py-2 text-xs leading-6 text-amber-900">
+              {promoWarning}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2">

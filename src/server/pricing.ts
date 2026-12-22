@@ -213,10 +213,10 @@ export function resolvePromoBannerSettings(
   const endsAt = (values.get("promoBannerEndsAt") ?? "").trim();
 
   return {
-    enabled: (values.get("promoBannerEnabled") ?? "") === "true",
+    enabled: (values.get("promoBannerEnabled") ?? "").trim() === "true",
     text: (values.get("promoBannerText") ?? "").trim().slice(0, 80),
-    code: (values.get("promoBannerCode") ?? "").trim().toUpperCase(),
-    endsAt: TEHRAN_DATE_RE.test(endsAt) ? endsAt : "",
+    code: normalizePromoCode(values.get("promoBannerCode") ?? ""),
+    endsAt,
   };
 }
 
@@ -250,21 +250,50 @@ export function isDiscountUsableForPromo(
   return true;
 }
 
+export type PromoBannerVisibilityReason =
+  | "disabled"
+  | "missing-text"
+  | "missing-code"
+  | "invalid-ends-at"
+  | "expired"
+  | "code-not-found"
+  | "code-inactive"
+  | "discount-expired"
+  | "usage-exhausted"
+  | "visible";
+
+export function getPromoBannerVisibilityReason(input: {
+  settings: PromoBannerSettings;
+  discount: PromoDiscountState | null;
+  now: Date;
+}): PromoBannerVisibilityReason {
+  const { settings, discount, now } = input;
+  if (!settings.enabled) return "disabled";
+  if (!settings.text.trim()) return "missing-text";
+  if (!settings.code.trim()) return "missing-code";
+
+  const endsAt = parsePromoEndsAt(settings.endsAt);
+  if (settings.endsAt && !endsAt) return "invalid-ends-at";
+  if (endsAt && endsAt.getTime() < now.getTime()) return "expired";
+
+  if (!discount) return "code-not-found";
+  if (!discount.isActive) return "code-inactive";
+  if (discount.expiresAt && discount.expiresAt.getTime() < now.getTime()) {
+    return "discount-expired";
+  }
+  if (discount.usageLimit !== null && discount.usedCount >= discount.usageLimit) {
+    return "usage-exhausted";
+  }
+
+  return "visible";
+}
+
 export function isPromoBannerVisible(input: {
   settings: PromoBannerSettings;
   discount: PromoDiscountState | null;
   now: Date;
 }): boolean {
-  const { settings, discount, now } = input;
-  if (!settings.enabled) return false;
-  if (!settings.text.trim() || !settings.code.trim()) return false;
-
-  const endsAt = parsePromoEndsAt(settings.endsAt);
-  if (settings.endsAt && !endsAt) return false;
-  if (endsAt && endsAt.getTime() < now.getTime()) return false;
-
-  if (!discount) return false;
-  return isDiscountUsableForPromo(discount, now);
+  return getPromoBannerVisibilityReason(input) === "visible";
 }
 
 export type ActivePromoBanner = {
@@ -275,17 +304,43 @@ export type ActivePromoBanner = {
 export async function getActivePromoBanner(
   now: Date
 ): Promise<ActivePromoBanner | null> {
+  const status = await getPromoBannerDisplayStatus(now);
+  return status.visible ? { text: status.settings.text, code: status.settings.code } : null;
+}
+
+export type PromoBannerDisplayStatus = {
+  settings: PromoBannerSettings;
+  visible: boolean;
+  reason: PromoBannerVisibilityReason;
+  discount: PromoDiscountState | null;
+};
+
+export async function getPromoBannerDisplayStatus(
+  now: Date
+): Promise<PromoBannerDisplayStatus> {
   const settings = await getPromoBannerSettings();
-  if (!settings.enabled || !settings.text || !settings.code) {
-    return null;
+  const code = normalizePromoCode(settings.code);
+  const normalizedSettings = { ...settings, code };
+
+  if (!normalizedSettings.enabled || !normalizedSettings.text || !normalizedSettings.code) {
+    return {
+      settings: normalizedSettings,
+      visible: false,
+      reason: getPromoBannerVisibilityReason({ settings: normalizedSettings, discount: null, now }),
+      discount: null,
+    };
   }
 
-  const endsAt = parsePromoEndsAt(settings.endsAt);
-  if (settings.endsAt && !endsAt) return null;
-  if (endsAt && endsAt.getTime() < now.getTime()) return null;
+  const endsAt = parsePromoEndsAt(normalizedSettings.endsAt);
+  if (normalizedSettings.endsAt && !endsAt) {
+    return { settings: normalizedSettings, visible: false, reason: "invalid-ends-at", discount: null };
+  }
+  if (endsAt && endsAt.getTime() < now.getTime()) {
+    return { settings: normalizedSettings, visible: false, reason: "expired", discount: null };
+  }
 
   const discount = await prisma.discount.findUnique({
-    where: { code: settings.code },
+    where: { code: normalizedSettings.code },
     select: {
       isActive: true,
       expiresAt: true,
@@ -294,9 +349,16 @@ export async function getActivePromoBanner(
     },
   });
 
-  if (!discount || !isDiscountUsableForPromo(discount, now)) {
-    return null;
-  }
+  const reason = getPromoBannerVisibilityReason({
+    settings: normalizedSettings,
+    discount,
+    now,
+  });
 
-  return { text: settings.text, code: settings.code };
+  return {
+    settings: normalizedSettings,
+    visible: reason === "visible",
+    reason,
+    discount,
+  };
 }

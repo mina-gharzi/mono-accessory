@@ -16,8 +16,10 @@ vi.mock("@/server/db", () => ({
 }));
 
 import {
+  getPromoBannerVisibilityReason,
   isPromoBannerVisible,
   promoBannerSettingsSchema,
+  resolvePromoBannerSettings,
   type PromoBannerSettings,
 } from "@/server/pricing";
 
@@ -93,6 +95,40 @@ describe("isPromoBannerVisible", () => {
     ).toBe(true);
   });
 
+  it("treats endsAt as end of day in Asia/Tehran", () => {
+    const beforeEndOfDay = new Date("2026-06-10T20:00:00+03:30");
+
+    expect(
+      isPromoBannerVisible({
+        settings: { ...baseSettings, endsAt: "2026-06-10" },
+        discount: usableDiscount,
+        now: beforeEndOfDay,
+      })
+    ).toBe(true);
+
+    const afterEndOfDay = new Date("2026-06-10T23:59:59.999+03:30");
+    expect(
+      isPromoBannerVisible({
+        settings: { ...baseSettings, endsAt: "2026-06-10" },
+        discount: usableDiscount,
+        now: new Date(afterEndOfDay.getTime() + 1),
+      })
+    ).toBe(false);
+  });
+
+  it("returns false when discount has expired", () => {
+    expect(
+      isPromoBannerVisible({
+        settings: baseSettings,
+        discount: {
+          ...usableDiscount,
+          expiresAt: new Date("2026-05-01T00:00:00+03:30"),
+        },
+        now,
+      })
+    ).toBe(false);
+  });
+
   it("returns false when discount is missing", () => {
     expect(
       isPromoBannerVisible({
@@ -101,6 +137,52 @@ describe("isPromoBannerVisible", () => {
         now,
       })
     ).toBe(false);
+  });
+});
+
+describe("getPromoBannerVisibilityReason", () => {
+  it("reports inactive and missing discount reasons", () => {
+    expect(
+      getPromoBannerVisibilityReason({
+        settings: { ...baseSettings, enabled: false },
+        discount: usableDiscount,
+        now,
+      })
+    ).toBe("disabled");
+
+    expect(
+      getPromoBannerVisibilityReason({
+        settings: baseSettings,
+        discount: null,
+        now,
+      })
+    ).toBe("code-not-found");
+
+    expect(
+      getPromoBannerVisibilityReason({
+        settings: baseSettings,
+        discount: { ...usableDiscount, isActive: false },
+        now,
+      })
+    ).toBe("code-inactive");
+  });
+});
+
+describe("resolvePromoBannerSettings", () => {
+  it("normalizes code case and whitespace", () => {
+    const settings = resolvePromoBannerSettings([
+      { key: "promoBannerEnabled", value: "true" },
+      { key: "promoBannerText", value: "  تخفیف  " },
+      { key: "promoBannerCode", value: "  summer20  " },
+      { key: "promoBannerEndsAt", value: "2026-06-10" },
+    ]);
+
+    expect(settings).toEqual({
+      enabled: true,
+      text: "تخفیف",
+      code: "SUMMER20",
+      endsAt: "2026-06-10",
+    });
   });
 });
 
