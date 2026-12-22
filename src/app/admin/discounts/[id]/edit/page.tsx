@@ -81,7 +81,7 @@ function DiscountEditFallback() {
         در حال بارگذاری فرم ویرایش کد تخفیف
       </p>
       <div
-        className="h-[520px] animate-pulse rounded-lg border border-border bg-muted/60 motion-reduce:animate-none"
+        className="h-130 animate-pulse rounded-lg border border-border bg-muted/60 motion-reduce:animate-none"
         aria-hidden="true"
       />
     </div>

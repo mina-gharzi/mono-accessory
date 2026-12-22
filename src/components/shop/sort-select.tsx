@@ -34,7 +34,7 @@ export function SortSelect({ pathname, query }: SortSelectProps) {
       }}
     >
       <SelectTrigger
-        className="h-11 w-[8.5rem] shrink-0 rounded-md border-primary/15 bg-background px-2.5 text-sm shadow-none sm:w-44 sm:px-3"
+        className="h-11 w-34 shrink-0 rounded-md border-primary/15 bg-background px-2.5 text-sm shadow-none sm:w-44 sm:px-3"
         aria-label="مرتب‌سازی محصولات"
       >
         <SelectValue />
