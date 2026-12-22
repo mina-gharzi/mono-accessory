@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { MessageSquare } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { RatingStars } from "@/components/product/rating-stars";
-import { ReviewForm } from "@/components/product/review-form";
+import { ReviewFormLazy } from "@/components/product/review-form-lazy";
 import { ReviewStatusBadge } from "@/components/review-status-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
@@ -38,7 +38,7 @@ export function ReviewsPanel({
           }
         />
       ) : eligibility.eligible ? (
-        <ReviewForm productId={productId} />
+        <ReviewFormLazy productId={productId} />
       ) : eligibility.review ? (
         <OwnReviewCard review={eligibility.review} />
       ) : (

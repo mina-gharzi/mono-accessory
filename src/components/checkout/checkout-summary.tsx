@@ -20,6 +20,7 @@ import { ProductImagePlaceholder } from "@/components/product-image-placeholder"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { deferToIdle } from "@/lib/defer-idle";
 import { formatNumber, formatPrice } from "@/lib/format";
 import type { CartLine } from "@/server/cart";
 
@@ -113,21 +114,22 @@ export function CheckoutSummary({
     if (didAutoApplyRef.current) return;
     if (applied || code.trim()) return;
 
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem("mono.promoCode");
-    } catch {
-      return;
-    }
+    return deferToIdle(() => {
+      if (didAutoApplyRef.current || applied || code.trim()) return;
 
-    const value = saved?.trim();
-    if (!value) return;
+      let saved: string | null = null;
+      try {
+        saved = window.localStorage.getItem("mono.promoCode");
+      } catch {
+        return;
+      }
 
-    didAutoApplyRef.current = true;
-    const timer = window.setTimeout(() => {
+      const value = saved?.trim();
+      if (!value) return;
+
+      didAutoApplyRef.current = true;
       applyCode(value);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The summary lives inside the shipping form, so Enter must apply the code
@@ -310,7 +312,7 @@ export function CheckoutSummary({
               onChange={(event) => setGiftMessage(event.target.value)}
               onKeyDown={handleGiftMessageKeyDown}
               placeholder="پیام خود را بنویسید"
-              className="min-h-20 w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="min-h-20 w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             />
             <p className="text-[11px] text-muted-foreground" aria-live="polite">
               {formatNumber(giftMessage.length)} / ۲۰۰

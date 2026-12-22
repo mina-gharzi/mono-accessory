@@ -27,7 +27,7 @@ type ShippingFormProps = {
 };
 
 const textareaClass =
-  "flex min-h-24 w-full rounded-md border border-input bg-card px-3.5 py-3 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:text-sm";
+  "flex min-h-24 w-full rounded-md border border-input bg-card px-3.5 py-3 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:text-sm";
 
 export function ShippingForm({
   defaults,

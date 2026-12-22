@@ -44,8 +44,11 @@ const focusRing =
 
 function toMetaDescription(product: ProductDetail): string {
   const text = product.description.replace(/\s+/g, " ").trim();
+  const description = text || siteConfig.description;
 
-  return text.length > 160 ? `${text.slice(0, 157)}...` : text;
+  return description.length > 160
+    ? `${description.slice(0, 157)}...`
+    : description;
 }
 
 export async function generateMetadata({
@@ -63,19 +66,23 @@ export async function generateMetadata({
 
   const description = toMetaDescription(product);
   const image = product.images[0];
+  const canonical = new URL(`/product/${product.slug}`, siteUrl).toString();
 
   return {
     title: `${product.name} | مونو اکسسوری`,
     description,
+    robots: { index: true, follow: true },
     alternates: {
-      canonical: `/product/${product.slug}`,
+      canonical,
     },
     openGraph: {
       type: "website",
       title: `${product.name} | مونو اکسسوری`,
       description,
-      url: `/product/${product.slug}`,
-      images: image ? [{ url: image.url, alt: image.alt }] : undefined,
+      url: canonical,
+      images: image
+        ? [{ url: image.url, alt: image.alt || product.name }]
+        : undefined,
     },
   };
 }

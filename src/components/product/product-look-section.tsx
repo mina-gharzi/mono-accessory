@@ -1,4 +1,4 @@
-import { AddAllToCartButton } from "@/components/product/add-all-to-cart-button";
+import { AddAllToCartLazy } from "@/components/product/add-all-to-cart-lazy";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { ProductGrid } from "@/components/shop/product-grid";
@@ -24,7 +24,7 @@ export function ProductLookSection({ items }: { items: ProductLookItem[] }) {
       />
 
       <div className="mt-5">
-        <AddAllToCartButton
+        <AddAllToCartLazy
           items={addable}
           skippedCount={items.length - addable.length}
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { deferToIdle } from "@/lib/defer-idle";
 
 type WishlistSnapshot = {
   ids: ReadonlySet<string>;
@@ -74,9 +75,7 @@ export function useWishlist() {
 }
 
 export function WishlistSeedClient({ ids }: { ids: string[] }) {
-  useEffect(() => {
-    seedWishlist(ids);
-  }, [ids]);
+  useEffect(() => deferToIdle(() => seedWishlist(ids)), [ids]);
 
   return null;
 }

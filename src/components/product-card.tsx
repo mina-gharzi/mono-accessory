@@ -130,7 +130,7 @@ export async function ProductCard({
         {typeof index === "number" ? (
           <span
             aria-hidden="true"
-            className="shrink-0 pt-0.5 text-[11px] font-medium tabular-nums tracking-[0.12em] text-primary/35"
+            className="shrink-0 pt-0.5 text-[11px] font-medium tabular-nums tracking-[0.12em] text-primary/70"
           >
             {indexFormatter.format(index + 1)}
           </span>

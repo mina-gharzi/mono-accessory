@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { ProductGalleryImage } from "./product-gallery";
+import type { ProductGalleryImage } from "./product-gallery-viewer";
 
 type ProductLightboxProps = {
   open: boolean;

@@ -283,7 +283,7 @@ export function ImageUploader({
                   onChange={(event) => setAltAt(index, event.target.value)}
                   placeholder="متن جایگزین"
                   aria-label={`متن جایگزین تصویر ${index + 1}`}
-                  className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                  className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
                 />
               ) : null}
 

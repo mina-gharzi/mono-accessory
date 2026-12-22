@@ -169,7 +169,23 @@
     }
   }
 
+  .gallery-zoom img {
+    transition: transform 500ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gallery-zoom:is(:hover, :focus-visible) img {
+      transform: scale(1.5);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .gallery-zoom img,
+    .gallery-zoom:is(:hover, :focus-visible) img {
+      transform: none;
+      transition: none;
+    }
+
     .reveal {
       opacity: 1;
       transform: none;

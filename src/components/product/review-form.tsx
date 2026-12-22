@@ -169,7 +169,7 @@ export function ReviewForm({ productId }: ReviewFormProps) {
             fieldErrors.comment && commentErrorId
           )}
           placeholder="کیفیت، ظاهر و تجربهٔ استفاده از محصول را بنویسید..."
-          className="min-h-28 w-full resize-y rounded-md border border-input bg-card px-3.5 py-3 text-sm leading-7 text-foreground outline-none transition-colors placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20"
+          className="min-h-28 w-full resize-y rounded-md border border-input bg-card px-3.5 py-3 text-sm leading-7 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20"
         />
         <p id={counterId} className="text-xs text-muted-foreground">
           {formatNumber(trimmedLength)} از {formatNumber(MAX_COMMENT)} نویسه

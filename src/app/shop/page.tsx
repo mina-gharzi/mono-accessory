@@ -132,7 +132,7 @@ async function ShopResults({
             </div>
             {query.q ? (
               <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                <span className="text-muted-foreground/80">{`نتایج برای «${query.q}»`}</span>
+                <span className="text-muted-foreground">{`نتایج برای «${query.q}»`}</span>
               </p>
             ) : null}
           </div>
@@ -145,11 +145,14 @@ async function ShopResults({
 
           {result.items.length > 0 ? (
             <Reveal delay={0.04}>
-              <ShopEditorialGrid
-                products={result.items}
-                collections={collections}
-                showEditorial={showEditorial}
-              />
+              <>
+                <h2 className="sr-only">محصولات فروشگاه</h2>
+                <ShopEditorialGrid
+                  products={result.items}
+                  collections={collections}
+                  showEditorial={showEditorial}
+                />
+              </>
             </Reveal>
           ) : (
             <EmptyState
