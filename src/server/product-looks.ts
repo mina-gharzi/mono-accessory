@@ -9,6 +9,8 @@ import { withReadRetry } from "./db-retry";
 import { productCardSelect, toProductCard } from "./products";
 
 export const MAX_PRODUCT_LOOKS = 4;
+export const MAX_CART_UPSELLS = 4;
+export const MAX_CART_UPSELL_SOURCES = 3;
 
 const INVALID_REQUEST = "درخواست نامعتبر است.";
 const PRODUCT_NOT_FOUND = "محصول پیدا نشد.";
@@ -73,6 +75,7 @@ export function getAddableVariantId(
 }
 
 export type ProductLookItem = ProductCardProduct & {
+  isActive: boolean;
   addableVariantId: string | null;
 };
 
@@ -81,6 +84,7 @@ const productLookSelect = {
   lookProduct: {
     select: {
       ...productCardSelect,
+      isActive: true,
       variants: { select: { id: true, stock: true } },
     },
   },
@@ -115,8 +119,63 @@ export async function getProductLooks(
 
   return rows.map((row) => ({
     ...toProductCard(row.lookProduct),
+    isActive: row.lookProduct.isActive,
     addableVariantId: getAddableVariantId(row.lookProduct.variants),
   }));
+}
+
+export type CartUpsellCandidate = {
+  id: string;
+  isActive: boolean;
+  inStock: boolean;
+};
+
+/**
+ * Picks up to four unseen, available look products from the first three cart
+ * products, preserving their order of first appearance.
+ */
+export function selectCartUpsells<T extends CartUpsellCandidate>(
+  looksByProductId: readonly (readonly T[])[],
+  cartProductIds: readonly string[]
+): T[] {
+  const inCart = new Set(cartProductIds);
+  const seen = new Set<string>();
+  const suggestions: T[] = [];
+
+  for (const looks of looksByProductId.slice(0, MAX_CART_UPSELL_SOURCES)) {
+    for (const item of looks) {
+      if (suggestions.length >= MAX_CART_UPSELLS) return suggestions;
+      if (!item.isActive || !item.inStock) continue;
+      if (inCart.has(item.id) || seen.has(item.id)) continue;
+
+      seen.add(item.id);
+      suggestions.push(item);
+    }
+  }
+
+  return suggestions;
+}
+
+/** Storefront cart suggestions based on the "ست کن با" looks of cart products. */
+export async function getCartUpsells(
+  cartProductIds: string[]
+): Promise<ProductLookItem[]> {
+  const parsed = z.array(idSchema).max(100).safeParse(cartProductIds);
+
+  if (!parsed.success) return [];
+
+  const sourceIds = Array.from(new Set(parsed.data)).slice(
+    0,
+    MAX_CART_UPSELL_SOURCES
+  );
+
+  if (sourceIds.length === 0) return [];
+
+  const lookGroups = await Promise.all(
+    sourceIds.map((productId) => getProductLooks(productId))
+  );
+
+  return selectCartUpsells(lookGroups, parsed.data);
 }
 
 export type AdminProductLook = {

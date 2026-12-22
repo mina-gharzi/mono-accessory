@@ -22,6 +22,7 @@ import {
   formatRating,
 } from "@/lib/format";
 import { getSession } from "@/server/auth/session";
+import { getLowStockThreshold } from "@/server/pricing";
 import {
   getProductBySlug,
   getSimilarProducts,
@@ -109,11 +110,13 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
     product.variants,
     rawSearchParams.variant
   );
-  const [eligibility, similarProducts, looks] = await Promise.all([
-    canUserReview(session?.id ?? null, product.id),
-    getSimilarProducts(product.id, 4),
-    getProductLooks(product.id),
-  ]);
+  const [eligibility, similarProducts, looks, lowStockThreshold] =
+    await Promise.all([
+      canUserReview(session?.id ?? null, product.id),
+      getSimilarProducts(product.id, 4),
+      getProductLooks(product.id),
+      getLowStockThreshold(),
+    ]);
 
   return (
     <div className="flex flex-1 flex-col pb-24 md:pb-0">
@@ -134,6 +137,7 @@ async function ProductContent({ params, searchParams }: ProductPageProps) {
               variants={product.variants}
               initialSku={selectedVariant?.sku ?? null}
               price={product.price}
+              lowStockThreshold={lowStockThreshold}
             />
           </div>
         </div>

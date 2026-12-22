@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/empty-state";
 import { requireAdmin } from "@/server/auth/session";
 import { prisma } from "@/server/db";
 import {
+  getLowStockThreshold,
   getPromoBannerDisplayStatus,
   getShippingSettings,
 } from "@/server/pricing";
@@ -34,7 +35,7 @@ export default function AdminSettingsPage({
     <div className="flex flex-col gap-6">
       <AdminPageHeader
         title="تنظیمات"
-        description="مقادیر هزینه بسته‌بندی هدیه، هزینه ارسال و آستانه ارسال رایگان فروشگاه."
+        description="مقادیر هزینه بسته‌بندی هدیه، هزینه ارسال، آستانه ارسال رایگان و آستانه هشدار کم‌موجودی فروشگاه."
       />
 
       <Suspense fallback={<SettingsFallback />}>
@@ -81,15 +82,17 @@ async function SettingsContent({
 
   try {
     await requireAdmin();
-    const [params, settings, promoStatus, discounts] = await Promise.all([
-      searchParams,
-      getShippingSettings(),
-      getPromoBannerDisplayStatus(new Date()),
-      prisma.discount.findMany({
-        orderBy: [{ isActive: "desc" }, { code: "asc" }],
-        select: { code: true, isActive: true },
-      }),
-    ]);
+    const [params, settings, lowStockThreshold, promoStatus, discounts] =
+      await Promise.all([
+        searchParams,
+        getShippingSettings(),
+        getLowStockThreshold(),
+        getPromoBannerDisplayStatus(new Date()),
+        prisma.discount.findMany({
+          orderBy: [{ isActive: "desc" }, { code: "asc" }],
+          select: { code: true, isActive: true },
+        }),
+      ]);
 
     const status = typeof params.status === "string" ? params.status : "";
     successMessage =
@@ -108,6 +111,7 @@ async function SettingsContent({
       giftFee: String(settings.giftFee),
       shippingCost: String(settings.shippingCost),
       freeShippingThreshold: String(settings.freeShippingThreshold),
+      lowStockThreshold: String(lowStockThreshold),
       promoBannerEnabled: promo.enabled ? "true" : "false",
       promoBannerText: promo.text,
       promoBannerCode: promo.code,

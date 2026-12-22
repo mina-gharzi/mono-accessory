@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/server/auth/session";
+import { invalidateProductCache } from "@/server/cache-tags";
 import { prisma } from "@/server/db";
 import {
   PROMO_BANNER_SETTING_KEYS,
@@ -15,6 +16,7 @@ export type SettingsField =
   | "giftFee"
   | "shippingCost"
   | "freeShippingThreshold"
+  | "lowStockThreshold"
   | "promoBannerEnabled"
   | "promoBannerText"
   | "promoBannerCode"
@@ -35,6 +37,7 @@ const shippingSettingsSchema = z.object({
   giftFee: settingAmountSchema,
   shippingCost: settingAmountSchema,
   freeShippingThreshold: settingAmountSchema,
+  lowStockThreshold: settingAmountSchema,
 });
 
 function readField(formData: FormData, key: SettingsField): string {
@@ -47,6 +50,7 @@ function readValues(formData: FormData): SettingsValues {
     giftFee: readField(formData, "giftFee"),
     shippingCost: readField(formData, "shippingCost"),
     freeShippingThreshold: readField(formData, "freeShippingThreshold"),
+    lowStockThreshold: readField(formData, "lowStockThreshold"),
     promoBannerEnabled: readField(formData, "promoBannerEnabled"),
     promoBannerText: readField(formData, "promoBannerText"),
     promoBannerCode: readField(formData, "promoBannerCode"),
@@ -65,6 +69,7 @@ function toFieldErrors(
       (field === "giftFee" ||
         field === "shippingCost" ||
         field === "freeShippingThreshold" ||
+        field === "lowStockThreshold" ||
         field === "promoBannerEnabled" ||
         field === "promoBannerText" ||
         field === "promoBannerCode" ||
@@ -145,6 +150,7 @@ export async function updateSettingsAction(
     ["giftFee", String(parsed.data.giftFee)],
     ["shippingCost", String(parsed.data.shippingCost)],
     ["freeShippingThreshold", String(parsed.data.freeShippingThreshold)],
+    ["lowStockThreshold", String(parsed.data.lowStockThreshold)],
     ["promoBannerEnabled", parsed.data.promoBannerEnabled ? "true" : "false"],
     ["promoBannerText", parsed.data.promoBannerText],
     ["promoBannerCode", parsed.data.promoBannerCode],
@@ -161,6 +167,7 @@ export async function updateSettingsAction(
 
   // Keep revalidation aligned with settings that affect storefront surfaces.
   void PROMO_BANNER_SETTING_KEYS;
+  invalidateProductCache();
   revalidatePath("/admin/settings");
   revalidatePath("/cart");
   revalidatePath("/checkout");

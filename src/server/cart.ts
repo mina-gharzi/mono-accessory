@@ -17,6 +17,7 @@ export type CartLineStatus = "ok" | "lowStock" | "outOfStock" | "unavailable";
 
 export type CartLine = {
   id: string;
+  productId: string;
   productName: string;
   productSlug: string;
   image: { url: string; alt: string } | null;
@@ -59,6 +60,7 @@ const cartInclude = {
           stock: true,
           product: {
             select: {
+              id: true,
               name: true,
               slug: true,
               price: true,
@@ -128,6 +130,7 @@ function toCartLine(item: CartItemRow): CartLine {
 
   return {
     id: item.id,
+    productId: product.id,
     productName: product.name,
     productSlug: product.slug,
     image: product.images[0] ?? null,

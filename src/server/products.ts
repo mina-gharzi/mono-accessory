@@ -27,8 +27,8 @@ export const productCardSelect = {
     take: 2,
     select: { url: true, alt: true },
   },
-  _count: {
-    select: { variants: { where: { stock: { gt: 0 } } } },
+  variants: {
+    select: { stock: true },
   },
 } satisfies Prisma.ProductSelect;
 
@@ -37,6 +37,11 @@ export type ProductCardRow = Prisma.ProductGetPayload<{
 }>;
 
 export function toProductCard(row: ProductCardRow): ProductCardProduct {
+  const totalStock = row.variants.reduce(
+    (sum, variant) => sum + Math.max(0, variant.stock),
+    0
+  );
+
   return {
     id: row.id,
     name: row.name,
@@ -45,7 +50,8 @@ export function toProductCard(row: ProductCardRow): ProductCardProduct {
     compareAtPrice: row.compareAtPrice,
     image: row.images[0] ?? null,
     secondImage: row.images[1] ?? null,
-    inStock: row._count.variants > 0,
+    inStock: totalStock > 0,
+    totalStock,
     isNew:
       Date.now() - row.createdAt.getTime() < NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000,
   };

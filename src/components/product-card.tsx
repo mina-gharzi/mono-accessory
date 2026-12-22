@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ProductCardImage } from "@/components/product-card-image";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { formatPrice } from "@/lib/format";
+import { getLowStockState } from "@/lib/stock";
 import { cn } from "@/lib/utils";
+import { getLowStockThreshold } from "@/server/pricing";
 
 export type ProductCardProduct = {
   id: string;
@@ -13,6 +15,7 @@ export type ProductCardProduct = {
   image: { url: string; alt: string } | null;
   secondImage: { url: string; alt: string } | null;
   inStock: boolean;
+  totalStock: number;
   isNew: boolean;
 };
 
@@ -31,7 +34,13 @@ type ProductCardProps = {
   className?: string;
 };
 
-export function ProductCard({ product, index, className }: ProductCardProps) {
+export async function ProductCard({
+  product,
+  index,
+  className,
+}: ProductCardProps) {
+  const threshold = await getLowStockThreshold();
+  const isLow = getLowStockState(product.totalStock, threshold).isLow;
   const discount =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round((1 - product.price / product.compareAtPrice) * 100)
@@ -108,6 +117,11 @@ export function ProductCard({ product, index, className }: ProductCardProps) {
               </span>
             ) : null}
           </div>
+          {isLow ? (
+            <p className="text-[11px] leading-4 text-muted-foreground">
+              کم‌موجود
+            </p>
+          ) : null}
         </div>
 
         {typeof index === "number" ? (

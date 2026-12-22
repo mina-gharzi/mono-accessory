@@ -17,8 +17,17 @@ vi.mock("@/server/db", () => ({
 
 import {
   getAddableVariantId,
+  selectCartUpsells,
   validateProductLookIds,
+  type CartUpsellCandidate,
 } from "@/server/product-looks";
+
+function candidate(
+  id: string,
+  overrides: Partial<CartUpsellCandidate> = {}
+): CartUpsellCandidate {
+  return { id, isActive: true, inStock: true, ...overrides };
+}
 
 const existingIds = new Set(["a", "b", "c", "d", "e", "owner"]);
 
@@ -91,5 +100,58 @@ describe("getAddableVariantId", () => {
 
   it("returns null for products without variants", () => {
     expect(getAddableVariantId([])).toBeNull();
+  });
+});
+
+describe("selectCartUpsells", () => {
+  it("excludes cart products, hidden and out-of-stock items", () => {
+    const groups = [
+      [
+        candidate("in-cart"),
+        candidate("hidden", { isActive: false }),
+        candidate("out-of-stock", { inStock: false }),
+        candidate("keep"),
+      ],
+    ];
+
+    expect(selectCartUpsells(groups, ["in-cart"]).map((item) => item.id)).toEqual(
+      ["keep"]
+    );
+  });
+
+  it("de-duplicates and preserves first-appearance order", () => {
+    const groups = [
+      [candidate("a"), candidate("b")],
+      [candidate("b"), candidate("c")],
+      [candidate("a"), candidate("d")],
+    ];
+
+    expect(selectCartUpsells(groups, []).map((item) => item.id)).toEqual([
+      "a",
+      "b",
+      "c",
+      "d",
+    ]);
+  });
+
+  it("returns at most four suggestions and uses at most three sources", () => {
+    const groups = [
+      [candidate("a1"), candidate("a2")],
+      [candidate("b1"), candidate("b2")],
+      [candidate("c1"), candidate("c2")],
+      [candidate("d1"), candidate("d2")],
+    ];
+
+    expect(selectCartUpsells(groups, []).map((item) => item.id)).toEqual([
+      "a1",
+      "a2",
+      "b1",
+      "b2",
+    ]);
+  });
+
+  it("returns an empty list when there are no suggestions", () => {
+    expect(selectCartUpsells([], ["a"])).toEqual([]);
+    expect(selectCartUpsells([[candidate("a")]], ["a"])).toEqual([]);
   });
 });

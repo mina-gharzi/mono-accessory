@@ -1,7 +1,10 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/server/db";
 import { withReadRetry } from "@/server/db-retry";
 import { toEnglishDigits } from "@/server/auth/mobile";
+import { DEFAULT_LOW_STOCK_THRESHOLD } from "@/lib/stock";
+import { CACHE_TAGS } from "./cache-tags";
 
 function normalizePromoCode(value: string): string {
   return toEnglishDigits(value).trim().toUpperCase();
@@ -10,6 +13,7 @@ function normalizePromoCode(value: string): string {
 export const DEFAULT_SHIPPING_COST = 60_000;
 export const DEFAULT_FREE_SHIPPING_THRESHOLD = 1_500_000;
 export const DEFAULT_GIFT_FEE = 0;
+export { DEFAULT_LOW_STOCK_THRESHOLD };
 
 export type ShippingSettings = {
   shippingCost: number;
@@ -106,6 +110,23 @@ export async function getShippingSettings(): Promise<ShippingSettings> {
   });
 
   return resolveShippingSettings(rows);
+}
+
+export async function getLowStockThreshold(): Promise<number> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CACHE_TAGS.products);
+
+  const row = await withReadRetry(() =>
+    prisma.setting.findUnique({
+      where: { key: "lowStockThreshold" },
+      select: { value: true },
+    })
+  );
+
+  if (!row) return DEFAULT_LOW_STOCK_THRESHOLD;
+  const parsed = settingAmountSchema.safeParse(row.value);
+  return parsed.success ? parsed.data : DEFAULT_LOW_STOCK_THRESHOLD;
 }
 
 

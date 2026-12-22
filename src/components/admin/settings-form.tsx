@@ -30,6 +30,7 @@ export function SettingsForm({ values, discountCodes, promoWarning = null }: Set
   const giftFeeId = useId();
   const shippingCostId = useId();
   const freeShippingThresholdId = useId();
+  const lowStockThresholdId = useId();
   const promoEnabledId = useId();
   const promoTextId = useId();
   const promoCodeId = useId();
@@ -121,6 +122,27 @@ export function SettingsForm({ values, discountCodes, promoWarning = null }: Set
             min={0}
             step={1}
             defaultValue={state.values.freeShippingThreshold}
+            required
+          />
+        )}
+      </FormField>
+
+      <FormField
+        id={lowStockThresholdId}
+        label="آستانه هشدار کم‌موجودی"
+        error={state.fieldErrors.lowStockThreshold}
+        hint="وقتی موجودی کالا بین ۱ تا این عدد باشد، برچسب کم‌موجودی نمایش داده می‌شود. عدد ۰ این هشدار را غیرفعال می‌کند."
+      >
+        {(props) => (
+          <Input
+            {...props}
+            name="lowStockThreshold"
+            type="number"
+            inputMode="numeric"
+            dir="ltr"
+            min={0}
+            step={1}
+            defaultValue={state.values.lowStockThreshold}
             required
           />
         )}

@@ -5,6 +5,7 @@ import { CheckCircle2, Minus, Plus, XCircle } from "lucide-react";
 import { PurchaseActions } from "@/components/product/purchase-actions";
 import { CART_MAX_QUANTITY } from "@/lib/cart";
 import { formatNumber, formatPrice } from "@/lib/format";
+import { getLowStockState } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 
 export type VariantOption = {
@@ -21,6 +22,7 @@ type VariantPurchasePanelProps = {
   variants: VariantOption[];
   initialSku: string | null;
   price: number;
+  lowStockThreshold: number;
 };
 
 const focusRing =
@@ -40,6 +42,7 @@ export function VariantPurchasePanel({
   variants,
   initialSku,
   price,
+  lowStockThreshold,
 }: VariantPurchasePanelProps) {
   const [selectedSku, setSelectedSku] = useState(
     () =>
@@ -59,8 +62,9 @@ export function VariantPurchasePanel({
 
   const selectedVariant =
     variants.find((variant) => variant.sku === selectedSku) ?? null;
-  const stock = selectedVariant?.stock ?? 0;
-  const outOfStock = !selectedVariant || stock <= 0;
+  const lowStock = getLowStockState(selectedVariant?.stock ?? 0, lowStockThreshold);
+  const stock = lowStock.stock;
+  const outOfStock = !selectedVariant || lowStock.isOutOfStock;
   const maxQuantity = Math.max(1, Math.min(stock, CART_MAX_QUANTITY));
 
   useEffect(() => {
@@ -234,8 +238,8 @@ export function VariantPurchasePanel({
               "flex items-center gap-2 text-sm",
               outOfStock
                 ? "text-destructive"
-                : stock <= 3
-                  ? "text-primary"
+                : lowStock.isLow
+                  ? "text-xs font-medium text-primary"
                   : "text-foreground"
             )}
           >
@@ -248,8 +252,8 @@ export function VariantPurchasePanel({
               ? "این محصول فعلاً ناموجود است"
               : outOfStock
                 ? "این گزینه فعلاً ناموجود است"
-                : stock <= 3
-                  ? `فقط ${formatNumber(stock)} عدد در انبار باقی مانده است`
+                : lowStock.isLow
+                  ? `فقط ${formatNumber(lowStock.stock)} عدد در انبار مانده`
                   : "موجود در انبار"}
           </p>
 
