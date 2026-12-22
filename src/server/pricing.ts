@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { prisma } from "@/server/db";
+import { withReadRetry } from "@/server/db-retry";
 import { toEnglishDigits } from "@/server/auth/mobile";
 
 function normalizePromoCode(value: string): string {
@@ -221,10 +222,12 @@ export function resolvePromoBannerSettings(
 }
 
 export async function getPromoBannerSettings(): Promise<PromoBannerSettings> {
-  const rows = await prisma.setting.findMany({
-    where: { key: { in: [...PROMO_BANNER_SETTING_KEYS] } },
-    select: { key: true, value: true },
-  });
+  const rows = await withReadRetry(() =>
+    prisma.setting.findMany({
+      where: { key: { in: [...PROMO_BANNER_SETTING_KEYS] } },
+      select: { key: true, value: true },
+    })
+  );
 
   return resolvePromoBannerSettings(rows);
 }
@@ -301,13 +304,6 @@ export type ActivePromoBanner = {
   code: string;
 };
 
-export async function getActivePromoBanner(
-  now: Date
-): Promise<ActivePromoBanner | null> {
-  const status = await getPromoBannerDisplayStatus(now);
-  return status.visible ? { text: status.settings.text, code: status.settings.code } : null;
-}
-
 export type PromoBannerDisplayStatus = {
   settings: PromoBannerSettings;
   visible: boolean;
@@ -326,28 +322,44 @@ export async function getPromoBannerDisplayStatus(
     return {
       settings: normalizedSettings,
       visible: false,
-      reason: getPromoBannerVisibilityReason({ settings: normalizedSettings, discount: null, now }),
+      reason: getPromoBannerVisibilityReason({
+        settings: normalizedSettings,
+        discount: null,
+        now,
+      }),
       discount: null,
     };
   }
 
   const endsAt = parsePromoEndsAt(normalizedSettings.endsAt);
   if (normalizedSettings.endsAt && !endsAt) {
-    return { settings: normalizedSettings, visible: false, reason: "invalid-ends-at", discount: null };
+    return {
+      settings: normalizedSettings,
+      visible: false,
+      reason: "invalid-ends-at",
+      discount: null,
+    };
   }
   if (endsAt && endsAt.getTime() < now.getTime()) {
-    return { settings: normalizedSettings, visible: false, reason: "expired", discount: null };
+    return {
+      settings: normalizedSettings,
+      visible: false,
+      reason: "expired",
+      discount: null,
+    };
   }
 
-  const discount = await prisma.discount.findUnique({
-    where: { code: normalizedSettings.code },
-    select: {
-      isActive: true,
-      expiresAt: true,
-      usageLimit: true,
-      usedCount: true,
-    },
-  });
+  const discount = await withReadRetry(() =>
+    prisma.discount.findUnique({
+      where: { code: normalizedSettings.code },
+      select: {
+        isActive: true,
+        expiresAt: true,
+        usageLimit: true,
+        usedCount: true,
+      },
+    })
+  );
 
   const reason = getPromoBannerVisibilityReason({
     settings: normalizedSettings,
@@ -361,4 +373,13 @@ export async function getPromoBannerDisplayStatus(
     reason,
     discount,
   };
+}
+
+export async function getActivePromoBanner(
+  now: Date
+): Promise<ActivePromoBanner | null> {
+  const status = await getPromoBannerDisplayStatus(now);
+  return status.visible
+    ? { text: status.settings.text, code: status.settings.code }
+    : null;
 }

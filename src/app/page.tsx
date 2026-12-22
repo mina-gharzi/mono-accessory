@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Hero } from "@/components/home/hero";
 import { PromoCodeButton } from "@/components/layout/promo-code-button";
 import { connection } from "next/server";
-import { getActivePromoBanner } from "@/server/pricing";
+import { getPromoBannerDisplayStatus } from "@/server/pricing";
 import { Reveal } from "@/components/motion/reveal";
 import { ProductCard, type ProductCardProduct } from "@/components/product-card";
 import { SectionHeading } from "@/components/section-heading";
@@ -367,7 +367,18 @@ function HomePromoStripFallback() {
 
 async function HomePromoStrip() {
   await connection();
-  const promo = await getActivePromoBanner(new Date());
+
+  let promo: { text: string; code: string } | null = null;
+  try {
+    const status = await getPromoBannerDisplayStatus(new Date());
+    if (status.visible) {
+      promo = { text: status.settings.text, code: status.settings.code };
+    }
+  } catch (error) {
+    console.error("[home] promo banner failed to load:", error);
+    return null;
+  }
+
   if (!promo) return null;
 
   return (
@@ -381,14 +392,13 @@ async function HomePromoStrip() {
           href="/shop"
           className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
         >
-          رفتن به فروشگاه
+          مشاهده همه فروشگاه
           <ArrowLeft className="size-4" aria-hidden="true" />
         </Link>
       </div>
     </Container>
   );
 }
-
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
