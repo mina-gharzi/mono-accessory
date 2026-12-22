@@ -92,7 +92,7 @@ export default function AboutPage() {
                 id="mono-story"
                 className="font-heading text-3xl font-extrabold text-dark sm:text-4xl lg:text-5xl"
               >
-                داستان <span dir="ltr">MONO</span>
+                داستان <span dir="ltr">{siteConfig.shortName}</span>
               </h2>
             </Reveal>
             <p className="max-w-xl text-base leading-9 text-muted-foreground">

@@ -330,8 +330,9 @@ container-side paths through `sh -c` so Git Bash does not rewrite them.
 - [ ] Add OTP verification for the mobile number and a password reset flow.
 - [ ] Review the terms, privacy and shipping/returns pages with a lawyer; make
       sure they match Iranian e-commerce rules.
-- [ ] Replace every `SAMPLE` value in `src/lib/site-config.ts` (phone, email,
-      address, Instagram handle, tagline, support hours).
+- [ ] Replace the placeholder contact values in `src/lib/site-config.ts` (phone,
+      email, address, Instagram handle, tagline, support hours) and remove the
+      demo notice when launching.
 - [ ] Use real product photos with the correct licenses; remove stock images.
 - [ ] Confirm the shipping cost and free-shipping threshold in the store
       settings, and that discount codes have sensible limits and expiry.

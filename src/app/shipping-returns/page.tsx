@@ -17,7 +17,7 @@ import { Container } from "@/components/container";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { formatNumber, formatPrice } from "@/lib/format";
-import { siteConfig } from "@/lib/site-config";
+import { emailHref, phoneHref, siteConfig } from "@/lib/site-config";
 import { getShippingSettings } from "@/server/pricing";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,8 @@ function ShippingSkeleton() {
 
 async function ShippingContent() {
   await connection();
-  const { shippingCost, freeShippingThreshold } = await getShippingSettings();
+  const { shippingCost, freeShippingThreshold, giftFee } =
+    await getShippingSettings();
 
   return (
     <div className="flex flex-col gap-14 sm:gap-20">
@@ -116,7 +117,8 @@ async function ShippingContent() {
               {formatPrice(freeShippingThreshold)}
             </p>
             <p className="text-sm leading-7 text-muted-foreground">
-              برای سفارش‌های با این مبلغ و بیشتر، ارسال رایگان است.
+              برای سفارش‌هایی با جمع کالا (پس از تخفیف) به این مبلغ و بیشتر،
+              ارسال رایگان است.
             </p>
           </li>
 
@@ -150,6 +152,11 @@ async function ShippingContent() {
             اگر بسته هنگام تحویل آسیب‌دیده به نظر می‌رسد، پیش از باز کردن با ما
             تماس بگیرید تا راهنمایی لازم را دریافت کنید.
           </p>
+          <p>
+            {giftFee > 0
+              ? `بسته‌بندی هدیه اختیاری است و هزینهٔ آن ${formatPrice(giftFee)} است؛ فقط وقتی گزینهٔ هدیه را انتخاب کنید به مبلغ سفارش اضافه می‌شود.`
+              : "بسته‌بندی هدیه اختیاری و در حال حاضر رایگان است."}
+          </p>
         </div>
       </section>
 
@@ -172,7 +179,7 @@ async function ShippingContent() {
               <RotateCcw className="size-5" />
             </span>
             <h3 className="font-heading text-lg font-bold text-dark">
-              بازهٔ بازگشت
+              بازگشت آسان {formatNumber(siteConfig.returnWindowDays)} روزه
             </h3>
             <p className="text-sm leading-8 text-foreground/80">
               تا {formatNumber(siteConfig.returnWindowDays)} روز پس از دریافت
@@ -245,7 +252,7 @@ async function ShippingContent() {
               </p>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:gap-4">
                 <a
-                  href={`tel:${siteConfig.phone}`}
+                  href={phoneHref}
                   dir="ltr"
                   className={cn(
                     "inline-flex w-fit items-center gap-2 text-sm text-foreground/80 transition-colors hover:text-primary",
@@ -256,7 +263,7 @@ async function ShippingContent() {
                   {siteConfig.phoneDisplay}
                 </a>
                 <a
-                  href={`mailto:${siteConfig.email}`}
+                  href={emailHref}
                   dir="ltr"
                   className={cn(
                     "inline-flex w-fit items-center gap-2 text-sm text-foreground/80 transition-colors hover:text-primary",
@@ -319,13 +326,14 @@ async function ShippingContent() {
             <Banknote className="size-5" />
           </span>
           <p className="max-w-2xl text-sm leading-8 text-foreground/80">
-            پس از دریافت و بررسی کالای بازگشتی، مبلغ به همان روش پرداخت یا حسابی
-            که اعلام می‌کنید بازگردانده می‌شود. زمان واریز به بانک مقصد بستگی دارد
-            و از کنترل ما خارج است.
+            پرداخت در این نسخهٔ نمایشی شبیه‌سازی‌شده (آزمایشی) است و مبلغی از حساب
+            بانکی کسر نمی‌شود؛ بنابراین بازپرداخت واقعی هم انجام نمی‌شود.
+            درخواست بازگشت برای بررسی شرایط کالا ثبت می‌شود.
           </p>
           <p className="max-w-2xl text-sm leading-8 text-muted-foreground">
             اگر کالا آسیب‌دیده، ناقص یا اشتباه ارسال شده باشد، پیش از هر اقدامی با
-            ما تماس بگیرید تا سریع‌تر بررسی شود.
+            ما تماس بگیرید تا سریع‌تر بررسی شود. برای لغو سفارش، تا وقتی وضعیت
+            «در انتظار پرداخت» است می‌توانید از صفحهٔ سفارش‌ها اقدام کنید.
           </p>
           <div className="mt-2 flex flex-wrap gap-3">
             <Button asChild variant="outline">
@@ -359,6 +367,10 @@ export default function ShippingReturnsPage() {
             و زمان ارسال، شرایط بازگشت و مراحل ثبت درخواست.
           </p>
         </header>
+
+        <p className="max-w-3xl rounded-2xl border border-border bg-secondary/40 px-5 py-4 text-sm leading-7 text-muted-foreground">
+          {siteConfig.demoNotice}
+        </p>
 
         <Suspense fallback={<ShippingSkeleton />}>
           <ShippingContent />

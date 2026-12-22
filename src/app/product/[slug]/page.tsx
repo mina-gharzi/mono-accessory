@@ -21,6 +21,7 @@ import {
   formatPrice,
   formatRating,
 } from "@/lib/format";
+import { siteConfig, siteUrl } from "@/lib/site-config";
 import { getSession } from "@/server/auth/session";
 import { getLowStockThreshold } from "@/server/pricing";
 import {
@@ -40,8 +41,6 @@ type ProductPageProps = PageProps<"/product/[slug]">;
 
 const focusRing =
   "rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 function toMetaDescription(product: ProductDetail): string {
   const text = product.description.replace(/\s+/g, " ").trim();
@@ -363,7 +362,7 @@ function ProductJsonLd({ product }: { product: ProductDetail }) {
     description: product.description,
     brand: {
       "@type": "Brand",
-      name: "MONO ACCESSORY",
+      name: siteConfig.name,
     },
     ...(product.images.length > 0
       ? {

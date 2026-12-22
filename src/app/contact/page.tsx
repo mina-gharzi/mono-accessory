@@ -5,8 +5,10 @@ import { Container } from "@/components/container";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import {
+  emailHref,
   instagramDisplay,
   instagramUrl,
+  phoneHref,
   siteConfig,
 } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -75,7 +77,7 @@ export default function ContactPage() {
               </span>
               <h3 className="font-heading text-lg font-bold text-dark">تلفن</h3>
               <a
-                href={`tel:${siteConfig.phone}`}
+                href={phoneHref}
                 dir="ltr"
                 className={cn(
                   "w-fit text-sm text-foreground/80 transition-colors hover:text-primary",
@@ -98,7 +100,7 @@ export default function ContactPage() {
               </span>
               <h3 className="font-heading text-lg font-bold text-dark">ایمیل</h3>
               <a
-                href={`mailto:${siteConfig.email}`}
+                href={emailHref}
                 dir="ltr"
                 className={cn(
                   "w-fit text-sm text-foreground/80 transition-colors hover:text-primary",

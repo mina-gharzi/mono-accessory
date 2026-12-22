@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Container } from "@/components/container";
 import {
+  emailHref,
   instagramDisplay,
   instagramUrl,
+  phoneHref,
   siteConfig,
 } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -104,14 +106,14 @@ export function Footer() {
                 </h2>
                 <div className="flex flex-col gap-2.5">
                   <a
-                    href={`mailto:${siteConfig.email}`}
+                    href={emailHref}
                     dir="ltr"
                     className={cn(linkClass, "self-start")}
                   >
                     {siteConfig.email}
                   </a>
                   <a
-                    href={`tel:${siteConfig.phone}`}
+                    href={phoneHref}
                     dir="ltr"
                     className={cn(linkClass, "self-start")}
                   >
@@ -144,9 +146,14 @@ export function Footer() {
               {siteConfig.shortName}
             </div>
 
-            <p className="pb-7 text-center text-xs text-primary-foreground/50 sm:pb-8">
-              © <JalaliYear /> {siteConfig.name}. تمام حقوق محفوظ است.
-            </p>
+            <div className="flex flex-col gap-1 pb-7 text-center text-xs text-primary-foreground/50 sm:pb-8">
+              <p>
+                © <JalaliYear /> {siteConfig.name}. تمام حقوق محفوظ است.
+              </p>
+              <p className="text-[11px] text-primary-foreground/45">
+                {siteConfig.demoNotice}
+              </p>
+            </div>
           </div>
         </div>
       </Container>
