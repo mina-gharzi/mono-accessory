@@ -1,38 +1,57 @@
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
-import { getImageProps } from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/container";
 import { Button } from "@/components/ui/button";
-import { HeroMedia } from "./hero-media";
 
-const imageSizes = "(min-width: 1152px) 1152px, 100vw";
+// Container is max-w-6xl (1152px) with px-4 on mobile and px-8 from sm up.
+const mobileSizes =
+  "(min-width: 768px) calc(100vw - 64px), calc(100vw - 32px)";
+const desktopSizes =
+  "(min-width: 1152px) 1088px, (min-width: 768px) calc(100vw - 64px)";
 
 export function Hero() {
   const {
     props: { srcSet: desktopSrcSet },
   } = getImageProps({
     alt: "",
-    sizes: imageSizes,
+    sizes: desktopSizes,
     src: "/images/hero/hero-desktop.jpg",
     width: 2400,
     height: 1200,
-  });
-
-  const { props: mobile } = getImageProps({
-    alt: "",
-    sizes: imageSizes,
-    src: "/images/hero/hero-mobile.jpg",
-    width: 1080,
-    height: 1440,
-    loading: "eager",
-    fetchPriority: "high",
+    quality: 75,
   });
 
   return (
     <section className="pt-6 sm:pt-10">
+      <link
+        rel="preload"
+        as="image"
+        media="(min-width: 768px)"
+        imageSrcSet={desktopSrcSet}
+        imageSizes={desktopSizes}
+        fetchPriority="high"
+      />
       <Container>
         <div className="relative isolate flex aspect-4/5 overflow-hidden rounded-3xl bg-dark sm:aspect-2/1">
-          <HeroMedia desktopSrcSet={desktopSrcSet} mobile={mobile} />
+          <picture>
+            <source
+              media="(min-width: 768px)"
+              srcSet={desktopSrcSet}
+              sizes={desktopSizes}
+            />
+            <Image
+              src="/images/hero/hero-mobile.jpg"
+              alt=""
+              fill
+              sizes={mobileSizes}
+              quality={75}
+              loading="eager"
+              preload
+              fetchPriority="high"
+              className="object-cover"
+            />
+          </picture>
 
           <div
             aria-hidden="true"

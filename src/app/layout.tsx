@@ -8,7 +8,6 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { HeaderSkeleton } from "@/components/layout/header-skeleton";
 import { CartSheetProvider } from "@/components/cart/cart-sheet";
-import { MotionProvider } from "@/components/motion/motion-provider";
 import { RtlProvider } from "@/components/providers/rtl-provider";
 import { WishlistSeed } from "@/components/wishlist/wishlist-seed";
 import { pinar } from "@/lib/fonts";
@@ -86,21 +85,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         <RtlProvider>
-          <MotionProvider>
-            <Suspense fallback={null}>
-              <WishlistSeed />
+          <Suspense fallback={null}>
+            <WishlistSeed />
+          </Suspense>
+          <Suspense fallback={<AnnouncementBarFallback />}>
+            <AnnouncementBar />
+          </Suspense>
+          <CartSheetProvider>
+            <Suspense fallback={<HeaderSkeleton />}>
+              <Header />
             </Suspense>
-            <Suspense fallback={<AnnouncementBarFallback />}>
-              <AnnouncementBar />
-            </Suspense>
-            <CartSheetProvider>
-              <Suspense fallback={<HeaderSkeleton />}>
-                <Header />
-              </Suspense>
-              <main className="flex flex-1 flex-col">{children}</main>
-              <Footer />
-            </CartSheetProvider>
-          </MotionProvider>
+            <main className="flex flex-1 flex-col">{children}</main>
+            <Footer />
+          </CartSheetProvider>
         </RtlProvider>
       </body>
     </html>

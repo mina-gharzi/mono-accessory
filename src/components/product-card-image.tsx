@@ -11,9 +11,11 @@ type ProductCardImageProps = {
   image: CardImage | null;
   secondImage: CardImage | null;
   inStock: boolean;
+  sizes?: string;
 };
 
-const imageSizes = "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw";
+const imageSizes =
+  "(min-width: 1280px) 254px, (min-width: 768px) calc(25vw - 34px), calc(50vw - 24px)";
 
 /**
  * Client-only wrapper so the card itself stays a server component. State is
@@ -23,6 +25,7 @@ export function ProductCardImage({
   image,
   secondImage,
   inStock,
+  sizes = imageSizes,
 }: ProductCardImageProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const [secondImageFailed, setSecondImageFailed] = useState(false);
@@ -38,7 +41,7 @@ export function ProductCardImage({
           src={image.url}
           alt={image.alt}
           fill
-          sizes={imageSizes}
+          sizes={sizes}
           className={cn(
             "product-card-image product-card-image--primary",
             stockClassName
@@ -52,7 +55,7 @@ export function ProductCardImage({
           src={secondImage.url}
           alt=""
           fill
-          sizes={imageSizes}
+          sizes={sizes}
           loading="lazy"
           className={cn(
             "product-card-image product-card-image--secondary",

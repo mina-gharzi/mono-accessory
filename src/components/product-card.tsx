@@ -32,12 +32,14 @@ type ProductCardProps = {
   product: ProductCardProduct;
   index?: number;
   className?: string;
+  imageSizes?: string;
 };
 
 export async function ProductCard({
   product,
   index,
   className,
+  imageSizes,
 }: ProductCardProps) {
   const threshold = await getLowStockThreshold();
   const isLow = getLowStockState(product.totalStock, threshold).isLow;
@@ -65,6 +67,7 @@ export async function ProductCard({
             image={product.image}
             secondImage={product.secondImage}
             inStock={product.inStock}
+            sizes={imageSizes}
           />
 
           {!product.inStock ? (

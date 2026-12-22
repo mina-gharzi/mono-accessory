@@ -123,15 +123,22 @@ export function HeaderClient({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b transition-colors duration-300 motion-reduce:transition-none",
+        "sticky top-0 z-40 border-b",
         scrolled
           ? "border-border/70 bg-background/80 backdrop-blur-lg"
           : "border-transparent bg-background"
       )}
     >
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 bg-background transition-opacity duration-300 motion-reduce:transition-none",
+          scrolled ? "opacity-0" : "opacity-100"
+        )}
+      />
       <Container
         className={cn(
-          "grid grid-cols-[1fr_auto] items-center gap-2 transition-[height] duration-300 motion-reduce:transition-none lg:grid-cols-[1fr_auto_1fr]",
+          "relative grid grid-cols-[1fr_auto] items-center gap-2 lg:grid-cols-[1fr_auto_1fr]",
           scrolled ? "h-16" : "h-18"
         )}
       >

@@ -168,7 +168,7 @@ function CollectionStory({
             src={collection.image}
             alt=""
             fill
-            sizes="(min-width: 1024px) 45vw, 100vw"
+            sizes="(min-width: 1152px) 512px, (min-width: 1024px) calc(50vw - 64px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)"
             className="object-cover"
           />
         </div>
@@ -263,6 +263,7 @@ async function BestSellersRow() {
             key={product.slug}
             product={product}
             className="min-w-[68%] shrink-0 snap-start sm:min-w-[42%] md:min-w-0 md:shrink"
+            imageSizes="(min-width: 1280px) 254px, (min-width: 768px) calc(25vw - 34px), (min-width: 640px) calc(42vw - 27px), calc(68vw - 22px)"
           />
         ))}
       </div>
